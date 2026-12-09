@@ -6,6 +6,7 @@ import ScrollToTop from "@/app/components/ScrollToTop";
 import NextTopLoader from "nextjs-toploader";
 import { Metadata } from "next";
 import Script from "next/script";
+import AuthProvider from "@/app/providers/AuthProvider";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -115,11 +116,13 @@ export default function RootLayout({
           />
         </noscript>
 
-        <NextTopLoader color="#0052cc" />
-        <Header />
-        {children}
-        <Footer />
-        <ScrollToTop />
+        <AuthProvider>
+          <NextTopLoader color="#0052cc" />
+          <Header />
+          {children}
+          <Footer />
+          <ScrollToTop />
+        </AuthProvider>
       </body>
     </html>
   );

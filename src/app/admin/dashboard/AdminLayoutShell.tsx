@@ -37,6 +37,15 @@ const navSections: NavSection[] = [
         icon: "solar:folder-with-files-bold-duotone",
       },
       {
+        name: "Portfolio Engagement",
+        href: "/admin/dashboard/portfolio-engagement",
+        icon: "solar:heart-pulse-bold-duotone",
+        badge: {
+          text: "Live",
+          color: "bg-rose-500/15 text-rose-400 border border-rose-500/30",
+        },
+      },
+      {
         name: "Services",
         href: "/admin/dashboard/services",
         icon: "solar:layers-minimalistic-bold-duotone",
@@ -92,6 +101,9 @@ export default function AdminLayoutShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const getPageTitle = () => {
+    if (pathname.startsWith("/admin/dashboard/portfolio-engagement")) {
+      return "Portfolio Engagement & Live Analytics";
+    }
     if (pathname === "/admin/dashboard" || pathname.startsWith("/admin/dashboard/portfolio")) {
       return "Projects & Portfolio Showcase";
     }

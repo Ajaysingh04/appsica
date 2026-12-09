@@ -5,6 +5,7 @@ import GitHubProvider from "next-auth/providers/github";
 import bcrypt from "bcryptjs";
 import connectDB from "@/lib/mongodb";
 import Admin from "@/models/Admin";
+import User from "@/models/User";
 
 const providers: NextAuthOptions["providers"] = [
   CredentialsProvider({
@@ -31,6 +32,33 @@ const providers: NextAuthOptions["providers"] = [
         email: admin.email,
         name: admin.name || "Admin",
         role: "admin",
+      };
+    },
+  }),
+  CredentialsProvider({
+    id: "user-credentials",
+    name: "User",
+    credentials: {
+      email: { label: "Email", type: "email" },
+      password: { label: "Password", type: "password" },
+    },
+    async authorize(credentials) {
+      const email = credentials?.email?.trim().toLowerCase();
+      const password = credentials?.password;
+      if (!email || !password) return null;
+
+      await connectDB();
+      const user = await User.findOne({ email });
+      if (!user) return null;
+
+      const valid = await bcrypt.compare(password, user.passwordHash);
+      if (!valid) return null;
+
+      return {
+        id: user._id.toString(),
+        email: user.email,
+        name: user.name,
+        role: user.role || "user",
       };
     },
   }),

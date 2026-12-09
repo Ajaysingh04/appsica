@@ -107,11 +107,12 @@ const page = async () => {
     await connectDB();
     const docs = await Project.find({ published: { $ne: false }, isDemo: { $ne: true } })
       .sort({ order: 1, createdAt: -1 })
-      .select("title slug summary coverImage images liveLink category playStoreUrl appStoreUrl apps techStack")
+      .select("_id title slug summary coverImage images liveLink category playStoreUrl appStoreUrl apps techStack likesCount")
       .lean();
 
     if (docs && docs.length > 0) {
       projects = docs.map((item: any) => ({
+        _id: String(item._id),
         title: item.title,
         slug: item.slug,
         summary: item.summary,
@@ -124,6 +125,7 @@ const page = async () => {
         apps: Array.isArray(item.apps) ? item.apps : [],
         tag: (item.apps && item.apps.length > 1) ? `${item.apps.length} Apps Suite` : item.playStoreUrl ? "Google Play" : item.liveLink ? "Live App" : "Case Study",
         techStack: item.techStack || ["React", "Cloud", "Node.js"],
+        likesCount: Number(item.likesCount) || 0,
       }));
     } else {
       projects = (defaultPortfolio || []).map((item) => ({

@@ -40,6 +40,7 @@ const ProjectSchema = new Schema(
     published: { type: Boolean, default: true },
     isDemo: { type: Boolean, default: false },
     order: { type: Number, default: 0 },
+    likesCount: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true }
 );

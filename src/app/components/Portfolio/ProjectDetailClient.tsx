@@ -1,11 +1,14 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useSession } from "next-auth/react";
+import toast from "react-hot-toast";
 import type { IProjectApp } from "@/types/portfolio";
+import AuthModal from "./AuthModal";
 
 export interface ProjectDetailProps {
   slug: string;
@@ -24,8 +27,75 @@ export interface ProjectDetailProps {
 }
 
 export default function ProjectDetailClient({ project }: { project: ProjectDetailProps }) {
+  const { data: session, status: sessionStatus } = useSession();
   const hasMultiApps = Boolean(project.apps && project.apps.length > 1);
   const [selectedAppRole, setSelectedAppRole] = useState<string>("all");
+
+  const [rating, setRating] = useState<number>(4.0);
+  const [likedByMe, setLikedByMe] = useState<boolean>(false);
+  const [isTrending, setIsTrending] = useState<boolean>(false);
+  const [isMostLiked, setIsMostLiked] = useState<boolean>(false);
+  const [rank, setRank] = useState<number | null>(null);
+  const [liking, setLiking] = useState<boolean>(false);
+  const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
+
+  const fetchLikes = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/portfolio/${encodeURIComponent(project.slug)}/likes`, {
+        cache: "no-store",
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.success) {
+        setRating(Number(data.rating) || 4.0);
+        setLikedByMe(Boolean(data.likedByMe));
+        setIsTrending(Boolean(data.isTrending));
+        setIsMostLiked(Boolean(data.isMostLiked));
+        setRank(typeof data.rank === "number" ? data.rank : null);
+      }
+    } catch {
+      // ignore
+    }
+  }, [project.slug]);
+
+  useEffect(() => {
+    fetchLikes();
+  }, [fetchLikes, session?.user?.id]);
+
+  const executeLike = async (forceLike = false) => {
+    const shouldLike = forceLike ? true : !likedByMe;
+    setLiking(true);
+    try {
+      const res = await fetch(`/api/portfolio/${encodeURIComponent(project.slug)}/like`, {
+        method: shouldLike ? "POST" : "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        if (res.status === 401) {
+          setAuthModalOpen(true);
+          return;
+        }
+        toast.error(data?.error || "Could not update like.");
+        return;
+      }
+      toast.success(
+        shouldLike ? `Liked ${project.title}!` : `Removed like from ${project.title}`
+      );
+      await fetchLikes();
+    } catch {
+      toast.error("Network error while updating like.");
+    } finally {
+      setLiking(false);
+    }
+  };
+
+  const handleLikeClick = () => {
+    if (sessionStatus !== "authenticated" || !session?.user?.id) {
+      setAuthModalOpen(true);
+      return;
+    }
+    executeLike(false);
+  };
 
   // Collect all images across project and its apps
   const allEcosystemImages = useMemo(() => {
@@ -325,6 +395,42 @@ export default function ProjectDetailClient({ project }: { project: ProjectDetai
               >
                 <span>Request Custom App Architecture</span>
               </Link>
+
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                whileHover={{ scale: 1.03 }}
+                disabled={liking}
+                onClick={handleLikeClick}
+                className={`px-6 py-3.5 rounded-xl font-bold text-sm transition-all duration-300 flex items-center gap-2.5 cursor-pointer ${
+                  likedByMe
+                    ? "bg-rose-500/20 border border-rose-500/40 text-rose-300 shadow-[0_0_25px_rgba(244,63,94,0.25)] hover:bg-rose-500/30"
+                    : "bg-white/5 border border-white/15 text-white hover:bg-rose-500/15 hover:border-rose-500/40 hover:text-rose-200"
+                }`}
+              >
+                <Icon
+                  icon={
+                    liking
+                      ? "svg-spinners:ring-resize"
+                      : likedByMe
+                      ? "solar:heart-bold"
+                      : "solar:heart-linear"
+                  }
+                  width={18}
+                  height={18}
+                  className={likedByMe ? "text-rose-400" : "text-rose-400"}
+                />
+                <span>{likedByMe ? "Liked" : "Like Project"}</span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/30 text-xs font-mono text-amber-300">
+                  <Icon icon="solar:star-bold" width={12} height={12} className="text-amber-400" />
+                  <span>{rating.toFixed(1)}</span>
+                </span>
+                {(isMostLiked || isTrending) && (
+                  <span className="text-[11px] font-extrabold text-amber-300 hidden sm:inline">
+                    {isMostLiked ? "• Top Rated" : rank ? `• #${rank} Popular` : "• Popular"}
+                  </span>
+                )}
+              </motion.button>
             </motion.div>
           </div>
 
@@ -755,6 +861,13 @@ export default function ProjectDetailClient({ project }: { project: ProjectDetai
           </div>
         </div>
       </section>
+
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        pendingProjectTitle={project.title}
+        onAuthSuccess={() => executeLike(true)}
+      />
     </div>
   );
 }
