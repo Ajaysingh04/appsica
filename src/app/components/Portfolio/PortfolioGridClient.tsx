@@ -5,7 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useSession, signOut } from "next-auth/react";
 import toast from "react-hot-toast";
+import AuthModal from "./AuthModal";
 
 export interface ProjectCardData {
   _id?: string;
@@ -48,12 +50,15 @@ interface PortfolioGridClientProps {
 }
 
 export default function PortfolioGridClient({ projects }: PortfolioGridClientProps) {
+  const { data: session, status: sessionStatus } = useSession();
   const [activeFilter, setActiveFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [openAppDropdown, setOpenAppDropdown] = useState<string | null>(null);
 
   const [engagementMap, setEngagementMap] = useState<Record<string, EngagementItem>>({});
   const [likingSlug, setLikingSlug] = useState<string | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [pendingProject, setPendingProject] = useState<ProjectCardData | null>(null);
 
   const fetchEngagement = useCallback(async () => {
     try {
@@ -74,39 +79,65 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
 
   useEffect(() => {
     fetchEngagement();
-  }, [fetchEngagement]);
+  }, [fetchEngagement, session?.user?.id]);
 
-  const handleLikeClick = async (e: React.MouseEvent, project: ProjectCardData) => {
+  const executeLikeToggle = useCallback(
+    async (project: ProjectCardData, forceLike = false) => {
+      const identifier = project._id || project.slug;
+      const current = engagementMap[project.slug];
+      const currentlyLiked = current?.likedByMe ?? false;
+      const shouldLike = forceLike ? true : !currentlyLiked;
+
+      setLikingSlug(project.slug);
+      try {
+        const res = await fetch(`/api/portfolio/${encodeURIComponent(identifier)}/like`, {
+          method: shouldLike ? "POST" : "DELETE",
+        });
+        const data = await res.json();
+        if (!res.ok || !data?.success) {
+          toast.error(data?.error || "Could not update like.");
+          return;
+        }
+
+        toast.success(
+          shouldLike
+            ? `Liked ${project.title}!`
+            : `Removed like from ${project.title}`
+        );
+        await fetchEngagement();
+      } catch {
+        toast.error("Network error while updating like.");
+      } finally {
+        setLikingSlug(null);
+      }
+    },
+    [engagementMap, fetchEngagement]
+  );
+
+  // Auto-complete pending like after Google OAuth redirect
+  useEffect(() => {
+    if (sessionStatus !== "authenticated" || !session?.user?.id) return;
+    if (typeof window === "undefined") return;
+    const pendingSlug = sessionStorage.getItem("appsica_pending_like");
+    if (!pendingSlug) return;
+    sessionStorage.removeItem("appsica_pending_like");
+    const targetProject = projects.find((p) => p.slug === pendingSlug);
+    if (targetProject) {
+      executeLikeToggle(targetProject, true);
+    }
+  }, [sessionStatus, session?.user?.id, projects, executeLikeToggle]);
+
+  const handleLikeClick = (e: React.MouseEvent, project: ProjectCardData) => {
     e.preventDefault();
     e.stopPropagation();
 
-    const identifier = project._id || project.slug;
-    const current = engagementMap[project.slug];
-    const currentlyLiked = current?.likedByMe ?? false;
-    const shouldLike = !currentlyLiked;
-
-    setLikingSlug(project.slug);
-    try {
-      const res = await fetch(`/api/portfolio/${encodeURIComponent(identifier)}/like`, {
-        method: shouldLike ? "POST" : "DELETE",
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.success) {
-        toast.error(data?.error || "Could not update like.");
-        return;
-      }
-
-      toast.success(
-        shouldLike
-          ? `Liked ${project.title}!`
-          : `Removed like from ${project.title}`
-      );
-      await fetchEngagement();
-    } catch {
-      toast.error("Network error while updating like.");
-    } finally {
-      setLikingSlug(null);
+    if (sessionStatus !== "authenticated" || !session?.user?.id) {
+      setPendingProject(project);
+      setAuthModalOpen(true);
+      return;
     }
+
+    executeLikeToggle(project, false);
   };
 
   // Close dropdown on click outside
@@ -232,7 +263,7 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
       </div>
 
       {/* Projects Count Header */}
-      <div className="flex items-center justify-between mb-8 pb-3 border-b border-white/5">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-8 pb-3 border-b border-white/5">
         <div className="flex items-center gap-2">
           <span className="text-sm font-bold text-white uppercase tracking-wider">
             Featured Case Studies
@@ -241,9 +272,26 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
             {filteredProjects.length} {filteredProjects.length === 1 ? "project" : "projects"}
           </span>
         </div>
-        <p className="text-xs text-slate-400 hidden sm:block">
-          Click to inspect architecture & live demo
-        </p>
+        <div className="flex items-center gap-3">
+          {session?.user && (
+            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-white/10 text-xs">
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span className="text-slate-300 font-medium truncate max-w-[140px]">
+                {session.user.name || session.user.email}
+              </span>
+              <button
+                type="button"
+                onClick={() => signOut({ redirect: false })}
+                className="text-slate-400 hover:text-rose-400 font-semibold ml-1 cursor-pointer transition-colors"
+              >
+                Sign out
+              </button>
+            </div>
+          )}
+          <p className="text-xs text-slate-400 hidden sm:block">
+            Click to inspect architecture & live demo
+          </p>
+        </div>
       </div>
 
       {/* Responsive 3-Column Grid with Reduced Card Scale */}
@@ -627,6 +675,25 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
           </button>
         </div>
       )}
+
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => {
+          setAuthModalOpen(false);
+          setPendingProject(null);
+        }}
+        pendingProjectTitle={pendingProject?.title}
+        pendingProjectSlug={pendingProject?.slug}
+        onAuthSuccess={() => {
+          if (pendingProject) {
+            const proj = pendingProject;
+            setPendingProject(null);
+            executeLikeToggle(proj, true);
+          } else {
+            fetchEngagement();
+          }
+        }}
+      />
     </div>
   );
 }

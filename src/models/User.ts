@@ -10,7 +10,8 @@ const UserSchema = new Schema(
       lowercase: true,
       trim: true,
     },
-    passwordHash: { type: String, required: true },
+    passwordHash: { type: String, required: false, default: "" },
+    provider: { type: String, default: "credentials", enum: ["credentials", "google", "github"] },
     role: { type: String, default: "user", enum: ["user"] },
     avatar: { type: String, default: "" },
   },
@@ -18,4 +19,3 @@ const UserSchema = new Schema(
 );
 
 export default models.User || model("User", UserSchema);
-

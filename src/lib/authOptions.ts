@@ -89,6 +89,40 @@ export const authOptions: NextAuthOptions = {
     signIn: "/admin/login",
   },
   callbacks: {
+    async signIn({ user, account }) {
+      if (account?.provider === "google" || account?.provider === "github") {
+        const email = user.email?.trim().toLowerCase();
+        if (!email) return false;
+
+        await connectDB();
+        let dbUser = await User.findOne({ email });
+        if (!dbUser) {
+          dbUser = await User.create({
+            name: user.name?.trim() || email.split("@")[0],
+            email,
+            provider: account.provider,
+            avatar: user.image || "",
+            role: "user",
+          });
+        } else {
+          // Keep name/avatar updated on OAuth login
+          const updates: Record<string, string> = {};
+          if (user.name && user.name.trim() && dbUser.name !== user.name.trim()) {
+            updates.name = user.name.trim();
+          }
+          if (user.image && dbUser.avatar !== user.image) {
+            updates.avatar = user.image;
+          }
+          if (Object.keys(updates).length > 0) {
+            await User.findByIdAndUpdate(dbUser._id, { $set: updates });
+          }
+        }
+
+        user.id = dbUser._id.toString();
+        (user as { role?: string }).role = dbUser.role || "user";
+      }
+      return true;
+    },
     async jwt({ token, user }) {
       if (user) {
         token.role = (user as { role?: string }).role;

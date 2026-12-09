@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { signIn } from "next-auth/react";
+import React, { useState, useEffect } from "react";
+import { signIn, getProviders } from "next-auth/react";
 import { Icon } from "@iconify/react";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
@@ -10,6 +10,7 @@ interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   pendingProjectTitle?: string;
+  pendingProjectSlug?: string;
   onAuthSuccess?: () => void;
 }
 
@@ -17,6 +18,7 @@ export default function AuthModal({
   isOpen,
   onClose,
   pendingProjectTitle,
+  pendingProjectSlug,
   onAuthSuccess,
 }: AuthModalProps) {
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -25,7 +27,36 @@ export default function AuthModal({
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [hasGoogleProvider, setHasGoogleProvider] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!isOpen) return;
+    getProviders()
+      .then((providers) => {
+        setHasGoogleProvider(Boolean(providers?.google));
+      })
+      .catch(() => {
+        setHasGoogleProvider(false);
+      });
+  }, [isOpen]);
+
+  const handleGoogleSignIn = async () => {
+    setError("");
+    setGoogleLoading(true);
+    try {
+      if (pendingProjectSlug && typeof window !== "undefined") {
+        sessionStorage.setItem("appsica_pending_like", pendingProjectSlug);
+      }
+      await signIn("google", {
+        callbackUrl: typeof window !== "undefined" ? window.location.href : "/portfolio",
+      });
+    } catch {
+      setError("Could not start Google Sign-In. Please try again.");
+      setGoogleLoading(false);
+    }
+  };
 
   const resetForm = () => {
     setError("");
@@ -107,14 +138,14 @@ export default function AuthModal({
 
             <div className="p-6 sm:p-8">
               {/* Header */}
-              <div className="flex items-start justify-between gap-4 mb-6">
+              <div className="flex items-start justify-between gap-4 mb-5">
                 <div>
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[11px] font-bold mb-2">
                     <Icon icon="solar:heart-bold" width={13} height={13} />
                     <span>Appsica Community</span>
                   </div>
                   <h3 className="text-xl font-extrabold text-white tracking-tight">
-                    {mode === "login" ? "Sign in to Like Projects" : "Create Free Account"}
+                    Quick Sign in to Like
                   </h3>
                   {pendingProjectTitle && (
                     <p className="text-xs text-slate-400 mt-1">
@@ -122,7 +153,7 @@ export default function AuthModal({
                       <span className="text-sky-300 font-semibold">
                         {pendingProjectTitle}
                       </span>{" "}
-                      and save your favorites.
+                      with your verified profile.
                     </p>
                   )}
                 </div>
@@ -136,6 +167,35 @@ export default function AuthModal({
                   <Icon icon="solar:close-circle-linear" width={20} height={20} />
                 </button>
               </div>
+
+              {/* 1-Click Google Sign-In */}
+              {hasGoogleProvider && (
+                <div className="mb-5">
+                  <button
+                    type="button"
+                    disabled={googleLoading}
+                    onClick={handleGoogleSignIn}
+                    className="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60"
+                  >
+                    {googleLoading ? (
+                      <Icon icon="svg-spinners:ring-resize" width={18} height={18} />
+                    ) : (
+                      <Icon icon="logos:google-icon" width={18} height={18} />
+                    )}
+                    <span>
+                      {googleLoading ? "Connecting to Google..." : "Continue with Google (1-Click)"}
+                    </span>
+                  </button>
+
+                  <div className="relative my-5 flex items-center">
+                    <div className="flex-grow border-t border-white/10" />
+                    <span className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      or with email
+                    </span>
+                    <div className="flex-grow border-t border-white/10" />
+                  </div>
+                </div>
+              )}
 
               {/* Mode Switcher */}
               <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950/80 border border-white/10 mb-5">
@@ -263,4 +323,3 @@ export default function AuthModal({
     </AnimatePresence>
   );
 }
-
