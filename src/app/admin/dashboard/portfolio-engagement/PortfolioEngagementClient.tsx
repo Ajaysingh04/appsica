@@ -33,7 +33,9 @@ interface ProjectAnalyticsRow {
 
 interface ActivityRow {
   _id: string;
-  userId: string;
+  userId: string | null;
+  visitorId?: string | null;
+  isAuthenticated?: boolean;
   projectId: string;
   userName: string;
   userEmail: string;
@@ -520,11 +522,22 @@ export default function PortfolioEngagementClient() {
                 >
                   <div className="flex items-start justify-between gap-2 mb-1.5">
                     <div className="min-w-0">
-                      <p className="text-xs font-extrabold text-slate-900 truncate">
-                        {act.userName}
-                      </p>
+                      <div className="flex items-center gap-1.5">
+                        <p className="text-xs font-extrabold text-slate-900 truncate">
+                          {act.userName}
+                        </p>
+                        <span
+                          className={`px-1.5 py-0.2 rounded text-[9px] font-bold ${
+                            act.isAuthenticated
+                              ? "bg-blue-100 text-blue-700"
+                              : "bg-slate-200 text-slate-600"
+                          }`}
+                        >
+                          {act.isAuthenticated ? "Logged In" : "Guest"}
+                        </span>
+                      </div>
                       <p className="text-[11px] text-slate-500 truncate">
-                        {act.userEmail}
+                        {act.isAuthenticated ? act.userEmail : "Not logged in (Browser Guest)"}
                       </p>
                     </div>
                     <span
@@ -738,9 +751,22 @@ export default function PortfolioEngagementClient() {
                 activities.map((act) => (
                   <tr key={act._id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="px-5 py-3.5 font-bold text-slate-900">
-                      {act.userName}
+                      <div className="flex items-center gap-2">
+                        <span>{act.userName}</span>
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                            act.isAuthenticated
+                              ? "bg-blue-100 text-blue-700"
+                              : "bg-slate-200 text-slate-600"
+                          }`}
+                        >
+                          {act.isAuthenticated ? "Account" : "Guest"}
+                        </span>
+                      </div>
                     </td>
-                    <td className="px-5 py-3.5 text-slate-600">{act.userEmail}</td>
+                    <td className="px-5 py-3.5 text-slate-600">
+                      {act.isAuthenticated ? act.userEmail : "Not logged in"}
+                    </td>
                     <td className="px-5 py-3.5 font-semibold text-blue-700">
                       {act.projectTitle}
                     </td>

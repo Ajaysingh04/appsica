@@ -116,37 +116,54 @@ export async function GET(request: Request) {
       totalCount = count;
     }
 
-    // Check current active like status for each (userId, projectId) in page
-    const pairFilters = items.map((item) => ({
-      userId: item.userId,
-      projectId: item.projectId,
-    }));
+    // Check current active like status for each (userId/visitorId, projectId) in page
+    const pairFilters = items
+      .map((item) => {
+        if (item.userId) {
+          return { userId: item.userId, projectId: item.projectId };
+        }
+        if (item.visitorId) {
+          return { visitorId: item.visitorId, projectId: item.projectId };
+        }
+        return null;
+      })
+      .filter(Boolean) as any[];
 
     const activeLikes =
       pairFilters.length > 0
         ? await PortfolioLike.find({ $or: pairFilters })
-            .select("userId projectId")
+            .select("userId visitorId projectId")
             .lean()
         : [];
 
     const activePairSet = new Set(
-      activeLikes.map((l: any) => `${String(l.userId)}:${String(l.projectId)}`)
+      activeLikes.map((l: any) =>
+        l.userId
+          ? `u:${String(l.userId)}:${String(l.projectId)}`
+          : `v:${String(l.visitorId)}:${String(l.projectId)}`
+      )
     );
 
-    const activities = items.map((item: any) => ({
-      _id: String(item._id),
-      userId: String(item.userId),
-      projectId: String(item.projectId),
-      userName: item.userName,
-      userEmail: item.userEmail,
-      projectTitle: item.projectTitle,
-      projectSlug: item.projectSlug,
-      action: item.action,
-      currentlyLiked: activePairSet.has(
-        `${String(item.userId)}:${String(item.projectId)}`
-      ),
-      createdAt: item.createdAt,
-    }));
+    const activities = items.map((item: any) => {
+      const pairKey = item.userId
+        ? `u:${String(item.userId)}:${String(item.projectId)}`
+        : `v:${String(item.visitorId)}:${String(item.projectId)}`;
+
+      return {
+        _id: String(item._id),
+        userId: item.userId ? String(item.userId) : null,
+        visitorId: item.visitorId || null,
+        isAuthenticated: Boolean(item.isAuthenticated ?? item.userId),
+        projectId: String(item.projectId),
+        userName: item.userName,
+        userEmail: item.userEmail,
+        projectTitle: item.projectTitle,
+        projectSlug: item.projectSlug,
+        action: item.action,
+        currentlyLiked: activePairSet.has(pairKey),
+        createdAt: item.createdAt,
+      };
+    });
 
     // Always include latest 10 unfiltered activities for live feed & real-time toast detection
     const latestDocs = await PortfolioLikeActivity.find({})
@@ -156,7 +173,9 @@ export async function GET(request: Request) {
 
     const latestFeed = latestDocs.map((item: any) => ({
       _id: String(item._id),
-      userId: String(item.userId),
+      userId: item.userId ? String(item.userId) : null,
+      visitorId: item.visitorId || null,
+      isAuthenticated: Boolean(item.isAuthenticated ?? item.userId),
       projectId: String(item.projectId),
       userName: item.userName,
       userEmail: item.userEmail,

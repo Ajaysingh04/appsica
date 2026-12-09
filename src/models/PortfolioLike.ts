@@ -5,7 +5,13 @@ const PortfolioLikeSchema = new Schema(
     userId: {
       type: Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      required: false,
+      index: true,
+    },
+    visitorId: {
+      type: String,
+      required: false,
+      trim: true,
       index: true,
     },
     projectId: {
@@ -18,10 +24,22 @@ const PortfolioLikeSchema = new Schema(
   { timestamps: true }
 );
 
-// Prevent duplicate likes from the same user on the same project
-PortfolioLikeSchema.index({ userId: 1, projectId: 1 }, { unique: true });
+// Prevent duplicate likes per authenticated user OR per guest visitor
+PortfolioLikeSchema.index(
+  { userId: 1, projectId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { userId: { $type: "objectId" } },
+  }
+);
+PortfolioLikeSchema.index(
+  { visitorId: 1, projectId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { visitorId: { $type: "string" } },
+  }
+);
 PortfolioLikeSchema.index({ projectId: 1, createdAt: -1 });
 PortfolioLikeSchema.index({ createdAt: -1 });
 
 export default models.PortfolioLike || model("PortfolioLike", PortfolioLikeSchema);
-

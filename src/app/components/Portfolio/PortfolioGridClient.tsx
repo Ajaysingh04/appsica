@@ -5,9 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useSession, signOut } from "next-auth/react";
 import toast from "react-hot-toast";
-import AuthModal from "./AuthModal";
 
 export interface ProjectCardData {
   _id?: string;
@@ -50,15 +48,12 @@ interface PortfolioGridClientProps {
 }
 
 export default function PortfolioGridClient({ projects }: PortfolioGridClientProps) {
-  const { data: session, status: sessionStatus } = useSession();
   const [activeFilter, setActiveFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [openAppDropdown, setOpenAppDropdown] = useState<string | null>(null);
 
   const [engagementMap, setEngagementMap] = useState<Record<string, EngagementItem>>({});
   const [likingSlug, setLikingSlug] = useState<string | null>(null);
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [pendingProject, setPendingProject] = useState<ProjectCardData | null>(null);
 
   const fetchEngagement = useCallback(async () => {
     try {
@@ -79,13 +74,16 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
 
   useEffect(() => {
     fetchEngagement();
-  }, [fetchEngagement, session?.user?.id]);
+  }, [fetchEngagement]);
 
-  const executeLikeToggle = async (project: ProjectCardData, forceLike = false) => {
+  const handleLikeClick = async (e: React.MouseEvent, project: ProjectCardData) => {
+    e.preventDefault();
+    e.stopPropagation();
+
     const identifier = project._id || project.slug;
     const current = engagementMap[project.slug];
     const currentlyLiked = current?.likedByMe ?? false;
-    const shouldLike = forceLike ? true : !currentlyLiked;
+    const shouldLike = !currentlyLiked;
 
     setLikingSlug(project.slug);
     try {
@@ -94,11 +92,6 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
       });
       const data = await res.json();
       if (!res.ok || !data?.success) {
-        if (res.status === 401) {
-          setPendingProject(project);
-          setAuthModalOpen(true);
-          return;
-        }
         toast.error(data?.error || "Could not update like.");
         return;
       }
@@ -114,18 +107,6 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
     } finally {
       setLikingSlug(null);
     }
-  };
-
-  const handleLikeClick = (e: React.MouseEvent, project: ProjectCardData) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    if (sessionStatus !== "authenticated" || !session?.user?.id) {
-      setPendingProject(project);
-      setAuthModalOpen(true);
-      return;
-    }
-    executeLikeToggle(project, false);
   };
 
   // Close dropdown on click outside
@@ -250,8 +231,8 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
         </div>
       </div>
 
-      {/* Projects Count Header & User Status */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-8 pb-3 border-b border-white/5">
+      {/* Projects Count Header */}
+      <div className="flex items-center justify-between mb-8 pb-3 border-b border-white/5">
         <div className="flex items-center gap-2">
           <span className="text-sm font-bold text-white uppercase tracking-wider">
             Featured Case Studies
@@ -260,39 +241,9 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
             {filteredProjects.length} {filteredProjects.length === 1 ? "project" : "projects"}
           </span>
         </div>
-
-        <div className="flex items-center gap-3">
-          {session?.user ? (
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-white/10 text-xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              <span className="text-slate-300 font-medium truncate max-w-[140px]">
-                {session.user.name || session.user.email}
-              </span>
-              <button
-                type="button"
-                onClick={() => signOut({ redirect: false })}
-                className="text-slate-400 hover:text-rose-400 font-semibold ml-1 cursor-pointer transition-colors"
-              >
-                Sign out
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setPendingProject(null);
-                setAuthModalOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition-all cursor-pointer"
-            >
-              <Icon icon="solar:user-circle-bold" width={15} height={15} className="text-sky-400" />
-              <span>Sign in to Like</span>
-            </button>
-          )}
-          <p className="text-xs text-slate-400 hidden md:block">
-            Click to inspect architecture & live demo
-          </p>
-        </div>
+        <p className="text-xs text-slate-400 hidden sm:block">
+          Click to inspect architecture & live demo
+        </p>
       </div>
 
       {/* Responsive 3-Column Grid with Reduced Card Scale */}
@@ -676,25 +627,6 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
           </button>
         </div>
       )}
-
-      {/* Login / Signup Modal for Guest Likes */}
-      <AuthModal
-        isOpen={authModalOpen}
-        onClose={() => {
-          setAuthModalOpen(false);
-          setPendingProject(null);
-        }}
-        pendingProjectTitle={pendingProject?.title}
-        onAuthSuccess={() => {
-          if (pendingProject) {
-            const proj = pendingProject;
-            setPendingProject(null);
-            executeLikeToggle(proj, true);
-          } else {
-            fetchEngagement();
-          }
-        }}
-      />
     </div>
   );
 }

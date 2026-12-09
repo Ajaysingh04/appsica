@@ -29,7 +29,10 @@ export async function resolvePublishedProject(idOrSlug: string) {
   return Project.findOne({ slug: clean.toLowerCase(), ...baseFilter }).lean();
 }
 
-export async function getPublicPortfolioEngagement(userId?: string) {
+export async function getPublicPortfolioEngagement(identity?: {
+  userId?: string;
+  visitorId?: string;
+}) {
   await connectDB();
 
   const projects = await Project.find({
@@ -41,6 +44,14 @@ export async function getPublicPortfolioEngagement(userId?: string) {
 
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
+  const userLikeOr: any[] = [];
+  if (identity?.userId && mongoose.Types.ObjectId.isValid(identity.userId)) {
+    userLikeOr.push({ userId: new mongoose.Types.ObjectId(identity.userId) });
+  }
+  if (identity?.visitorId) {
+    userLikeOr.push({ visitorId: identity.visitorId });
+  }
+
   const [totalAgg, recentAgg, userLikes] = await Promise.all([
     PortfolioLike.aggregate([
       { $group: { _id: "$projectId", count: { $sum: 1 } } },
@@ -49,10 +60,8 @@ export async function getPublicPortfolioEngagement(userId?: string) {
       { $match: { createdAt: { $gte: sevenDaysAgo } } },
       { $group: { _id: "$projectId", count: { $sum: 1 } } },
     ]),
-    userId && mongoose.Types.ObjectId.isValid(userId)
-      ? PortfolioLike.find({ userId: new mongoose.Types.ObjectId(userId) })
-          .select("projectId")
-          .lean()
+    userLikeOr.length > 0
+      ? PortfolioLike.find({ $or: userLikeOr }).select("projectId").lean()
       : Promise.resolve([]),
   ]);
 

@@ -5,10 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
 import type { IProjectApp } from "@/types/portfolio";
-import AuthModal from "./AuthModal";
 
 export interface ProjectDetailProps {
   slug: string;
@@ -27,7 +25,6 @@ export interface ProjectDetailProps {
 }
 
 export default function ProjectDetailClient({ project }: { project: ProjectDetailProps }) {
-  const { data: session, status: sessionStatus } = useSession();
   const hasMultiApps = Boolean(project.apps && project.apps.length > 1);
   const [selectedAppRole, setSelectedAppRole] = useState<string>("all");
 
@@ -37,7 +34,6 @@ export default function ProjectDetailClient({ project }: { project: ProjectDetai
   const [isMostLiked, setIsMostLiked] = useState<boolean>(false);
   const [rank, setRank] = useState<number | null>(null);
   const [liking, setLiking] = useState<boolean>(false);
-  const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
 
   const fetchLikes = useCallback(async () => {
     try {
@@ -60,10 +56,10 @@ export default function ProjectDetailClient({ project }: { project: ProjectDetai
 
   useEffect(() => {
     fetchLikes();
-  }, [fetchLikes, session?.user?.id]);
+  }, [fetchLikes]);
 
-  const executeLike = async (forceLike = false) => {
-    const shouldLike = forceLike ? true : !likedByMe;
+  const handleLikeClick = async () => {
+    const shouldLike = !likedByMe;
     setLiking(true);
     try {
       const res = await fetch(`/api/portfolio/${encodeURIComponent(project.slug)}/like`, {
@@ -71,10 +67,6 @@ export default function ProjectDetailClient({ project }: { project: ProjectDetai
       });
       const data = await res.json();
       if (!res.ok || !data?.success) {
-        if (res.status === 401) {
-          setAuthModalOpen(true);
-          return;
-        }
         toast.error(data?.error || "Could not update like.");
         return;
       }
@@ -87,14 +79,6 @@ export default function ProjectDetailClient({ project }: { project: ProjectDetai
     } finally {
       setLiking(false);
     }
-  };
-
-  const handleLikeClick = () => {
-    if (sessionStatus !== "authenticated" || !session?.user?.id) {
-      setAuthModalOpen(true);
-      return;
-    }
-    executeLike(false);
   };
 
   // Collect all images across project and its apps
@@ -861,13 +845,6 @@ export default function ProjectDetailClient({ project }: { project: ProjectDetai
           </div>
         </div>
       </section>
-
-      <AuthModal
-        isOpen={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
-        pendingProjectTitle={project.title}
-        onAuthSuccess={() => executeLike(true)}
-      />
     </div>
   );
 }

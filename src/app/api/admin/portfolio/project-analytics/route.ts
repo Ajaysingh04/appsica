@@ -34,7 +34,7 @@ export async function GET() {
     const [
       projects,
       totalPortfolioLikes,
-      uniqueUsersList,
+      allLikesActors,
       likesPerProjectAgg,
       recentLikesPerProjectAgg,
       likesToday,
@@ -47,13 +47,17 @@ export async function GET() {
         .sort({ order: 1, createdAt: -1 })
         .lean(),
       PortfolioLike.countDocuments({}),
-      PortfolioLike.distinct("userId"),
+      PortfolioLike.find({}).select("userId visitorId").lean(),
       PortfolioLike.aggregate([
         {
           $group: {
             _id: "$projectId",
             totalLikes: { $sum: 1 },
-            uniqueUsers: { $addToSet: "$userId" },
+            uniqueActors: {
+              $addToSet: {
+                $ifNull: [{ $toString: "$userId" }, "$visitorId"],
+              },
+            },
           },
         },
       ]),
@@ -81,6 +85,12 @@ export async function GET() {
         .lean(),
     ]);
 
+    const uniqueActorsSet = new Set<string>();
+    for (const row of allLikesActors as any[]) {
+      if (row.userId) uniqueActorsSet.add(`u:${String(row.userId)}`);
+      else if (row.visitorId) uniqueActorsSet.add(`v:${String(row.visitorId)}`);
+    }
+
     const projectStatsMap = new Map<
       string,
       { totalLikes: number; uniqueUsers: number }
@@ -88,7 +98,9 @@ export async function GET() {
     for (const row of likesPerProjectAgg) {
       projectStatsMap.set(String(row._id), {
         totalLikes: row.totalLikes || 0,
-        uniqueUsers: Array.isArray(row.uniqueUsers) ? row.uniqueUsers.length : 0,
+        uniqueUsers: Array.isArray(row.uniqueActors)
+          ? row.uniqueActors.filter(Boolean).length
+          : 0,
       });
     }
 
@@ -230,7 +242,7 @@ export async function GET() {
       overview: {
         totalPortfolioLikes,
         totalProjectsLiked,
-        totalUniqueUsers: uniqueUsersList.length,
+        totalUniqueUsers: uniqueActorsSet.size,
         mostPopularProject,
         likesToday,
         likesThisMonth,

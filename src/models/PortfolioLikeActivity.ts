@@ -5,8 +5,18 @@ const PortfolioLikeActivitySchema = new Schema(
     userId: {
       type: Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      required: false,
       index: true,
+    },
+    visitorId: {
+      type: String,
+      required: false,
+      trim: true,
+      index: true,
+    },
+    isAuthenticated: {
+      type: Boolean,
+      default: false,
     },
     projectId: {
       type: Schema.Types.ObjectId,
@@ -34,4 +44,3 @@ PortfolioLikeActivitySchema.index({ userId: 1, createdAt: -1 });
 
 export default models.PortfolioLikeActivity ||
   model("PortfolioLikeActivity", PortfolioLikeActivitySchema);
-
