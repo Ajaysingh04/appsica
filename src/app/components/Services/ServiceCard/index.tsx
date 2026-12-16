@@ -1,7 +1,9 @@
 "use client";
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Icon } from "@iconify/react";
+import { motion } from "framer-motion";
 import SkeletonCard from "../../Skeleton/ServiceCard/page";
 import { defaultServices, defaultSiteSettings } from "@/lib/defaultData";
 
@@ -166,15 +168,21 @@ const ServicesCard = () => {
           {loading ? (
             Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)
           ) : filteredServices.length > 0 ? (
-            filteredServices.map((item, index) => {
+            <>
+              {filteredServices.map((item, index) => {
               const catTag = getCategoryForService(item.slug, item.title);
               const topFeatures = Array.isArray(item.features) ? item.features.slice(0, 3) : [];
 
               return (
-                <div
+                <motion.div
                   key={item.slug || index}
-                  className="group relative flex flex-col justify-between rounded-3xl bg-slate-900/70 border border-white/10 hover:border-sky-500/40 p-8 backdrop-blur-xl shadow-xl hover:shadow-[0_15px_40px_-10px_rgba(0,82,204,0.3)] transition-all duration-500 overflow-hidden"
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35, delay: Math.min(index * 0.04, 0.24) }}
+                  className="group relative flex flex-col justify-between rounded-3xl bg-slate-900/75 border border-white/10 ring-1 ring-inset ring-white/[0.04] hover:border-sky-500/45 hover:-translate-y-1.5 p-8 backdrop-blur-xl shadow-xl hover:shadow-[0_20px_45px_-12px_rgba(0,82,204,0.35)] transition-all duration-300 overflow-hidden"
                 >
+                  {/* Top Shimmer Line on Hover */}
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sky-400/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20" />
                   {/* Hover ambient radial glow */}
                   <div className="absolute -top-12 -right-12 w-36 h-36 bg-blue-600/10 rounded-full blur-2xl group-hover:bg-sky-400/25 transition-all duration-500 pointer-events-none" />
 
@@ -245,9 +253,85 @@ const ServicesCard = () => {
                       </div>
                     </Link>
                   </div>
+                </motion.div>
+              );
+            })}
+
+            {/* Dynamic Trailing Visual Card to fill remaining grid columns cleanly */}
+            {(() => {
+              const rem2 = filteredServices.length % 2;
+              const rem3 = filteredServices.length % 3;
+              if (rem2 === 0 && rem3 === 0) return null;
+
+              const mdClass = rem2 === 1 ? "md:flex md:col-span-1" : "md:hidden";
+              const lgClass =
+                rem3 === 1
+                  ? "lg:flex lg:col-span-2"
+                  : rem3 === 2
+                  ? "lg:flex lg:col-span-1"
+                  : "lg:hidden";
+
+              return (
+                <div
+                  className={`hidden ${mdClass} ${lgClass} group relative rounded-3xl bg-slate-900/80 border border-white/10 hover:border-sky-500/40 overflow-hidden backdrop-blur-xl shadow-xl hover:shadow-[0_20px_50px_-15px_rgba(0,82,204,0.35)] transition-all duration-500 flex-col justify-between`}
+                >
+                  {/* Background Showcase Image */}
+                  <div className="absolute inset-0">
+                    <Image
+                      src="/images/services/enterprise-showcase.jpg"
+                      alt="Appsica Enterprise Architecture & Cloud Engineering"
+                      fill
+                      className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105 opacity-75 group-hover:opacity-90"
+                      sizes="(max-width: 1024px) 50vw, 66vw"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/35" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/45 to-transparent" />
+                  </div>
+
+                  {/* Top Floating Pill */}
+                  <div className="relative z-10 p-7 sm:p-8 flex items-center justify-between gap-3">
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950/80 border border-sky-500/30 text-sky-300 text-[11px] font-bold uppercase tracking-wider backdrop-blur-md">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <span>Custom Enterprise Pods</span>
+                    </div>
+                    <div className="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-400/30 flex items-center justify-center text-sky-400 backdrop-blur-md">
+                      <Icon icon="solar:layers-minimalistic-bold-duotone" width={22} height={22} />
+                    </div>
+                  </div>
+
+                  {/* Bottom Content & CTA */}
+                  <div className="relative z-10 p-7 sm:p-8 pt-12 mt-auto">
+                    <h3 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight mb-2.5">
+                      Need a Tailored Software Architecture?
+                    </h3>
+                    <p className="text-sm text-slate-300 leading-relaxed max-w-xl mb-5">
+                      Combine full-stack web, mobile apps, and automated cloud infrastructure with a dedicated Appsica engineering squad.
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-2 mb-6">
+                      {["99.99% Uptime SLA", "Dedicated Engineers", "Scalable Cloud"].map((pill) => (
+                        <span
+                          key={pill}
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-semibold text-slate-200 backdrop-blur-md"
+                        >
+                          <Icon icon="solar:check-circle-bold" width={14} height={14} className="text-sky-400" />
+                          <span>{pill}</span>
+                        </span>
+                      ))}
+                    </div>
+
+                    <Link
+                      href="/contact"
+                      className="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-[0_0_25px_rgba(0,82,204,0.45)] hover:-translate-y-0.5 transition-all duration-300"
+                    >
+                      <span>Start Your Project</span>
+                      <Icon icon="solar:arrow-right-linear" width={18} height={18} />
+                    </Link>
+                  </div>
                 </div>
               );
-            })
+            })()}
+            </>
           ) : (
             <div className="col-span-full py-16 text-center">
               <div className="w-16 h-16 rounded-2xl bg-slate-900 border border-white/10 flex items-center justify-center mx-auto mb-4 text-slate-400">

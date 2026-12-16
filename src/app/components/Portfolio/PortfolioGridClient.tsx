@@ -217,15 +217,22 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
               <button
                 key={cat.id}
                 onClick={() => setActiveFilter(cat.id)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all duration-300 flex items-center gap-1.5 cursor-pointer ${
+                className={`relative px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors duration-200 flex items-center gap-1.5 cursor-pointer ${
                   isActive
-                    ? "bg-blue-600 text-white shadow-[0_0_15px_rgba(0,82,204,0.4)] scale-105"
+                    ? "text-white"
                     : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white border border-white/5"
                 }`}
               >
-                <span>{cat.label}</span>
+                {isActive && (
+                  <motion.span
+                    layoutId="activePortfolioCat"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 shadow-[0_0_18px_rgba(0,82,204,0.45)] -z-0"
+                  />
+                )}
+                <span className="relative z-10">{cat.label}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                  className={`relative z-10 text-[10px] px-1.5 py-0.5 rounded-full ${
                     isActive ? "bg-white/20 text-white" : "bg-white/10 text-slate-400"
                   }`}
                 >
@@ -301,7 +308,7 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7"
         >
           <AnimatePresence>
-            {filteredProjects.map((project) => {
+            {filteredProjects.map((project, idx) => {
               const targetUrl = project.liveLink || `/portfolio/${project.slug}`;
               const isExternal = Boolean(project.liveLink);
               const fallbackTech = ["Cloud Native", "React", "Node.js"];
@@ -329,17 +336,19 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
               return (
                 <motion.div
                   layout
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
+                  initial={{ opacity: 0, y: 20, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.3 }}
+                  transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.24) }}
                   key={project.slug}
-                  className="group relative flex flex-col rounded-2xl bg-slate-900/70 border border-white/10 hover:border-sky-500/40 hover:shadow-[0_15px_35px_-10px_rgba(56,189,248,0.2)] transition-all duration-300 overflow-hidden backdrop-blur-xl"
+                  className="group relative flex flex-col rounded-3xl bg-slate-900/75 border border-white/10 ring-1 ring-inset ring-white/[0.04] hover:border-sky-500/45 hover:-translate-y-1.5 hover:shadow-[0_22px_45px_-12px_rgba(0,82,204,0.35)] transition-all duration-300 overflow-hidden backdrop-blur-xl"
                 >
+                  {/* Top Shimmer Line on Hover */}
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sky-400/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20" />
                   {/* Image Container - Clickable to Case Study */}
                   <Link
                     href={`/portfolio/${project.slug}`}
-                    className="relative h-48 sm:h-52 w-full block overflow-hidden bg-slate-950 cursor-pointer"
+                    className="relative h-52 sm:h-56 w-full block overflow-hidden bg-slate-950 cursor-pointer"
                   >
                     <Image
                       src={project.coverImage}
@@ -349,12 +358,12 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     />
 
-                    {/* Gradient shade */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent opacity-80 group-hover:opacity-60 transition-opacity" />
+                    {/* Gradient shade (top + bottom vignette for crisp badge readability on bright images) */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-slate-950/45 opacity-85 group-hover:opacity-70 transition-opacity" />
 
                     {/* Top Status Badge */}
                     <div className="absolute top-3.5 left-3.5 z-10">
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-slate-950/80 backdrop-blur-md border border-white/15 text-slate-200 shadow-md flex items-center gap-1.5">
+                      <span className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-slate-950/90 backdrop-blur-md border border-white/20 text-slate-100 shadow-[0_4px_14px_rgba(0,0,0,0.5)] flex items-center gap-1.5">
                         {project.apps && project.apps.length > 1 && hasAppLinks ? (
                           <>
                             <span className="w-2 h-2 rounded-full bg-violet-400 animate-pulse"></span>
@@ -381,27 +390,28 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
                       </span>
                     </div>
 
-                    {/* Quick Link Action Indicator & Popularity Badge */}
+                    {/* Quick Link Action Indicator & High-Contrast Dark Popularity Badge */}
                     <div className="absolute top-3.5 right-3.5 z-10 flex items-center gap-1.5">
                       {engagementMap[project.slug]?.isMostLiked ? (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/20 backdrop-blur-md border border-amber-400/40 text-amber-300 shadow-md flex items-center gap-1">
-                          <Icon icon="solar:crown-bold" width={11} height={11} />
+                        <span className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-slate-950/95 backdrop-blur-md border border-amber-400/60 text-amber-300 shadow-[0_4px_16px_rgba(245,158,11,0.35)] flex items-center gap-1.5">
+                          <Icon icon="solar:crown-bold" width={12} height={12} className="text-amber-400" />
                           <span>Most Liked</span>
                         </span>
                       ) : engagementMap[project.slug]?.isTrending ? (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-500/20 backdrop-blur-md border border-rose-400/40 text-rose-300 shadow-md flex items-center gap-1">
-                          <Icon icon="solar:fire-bold" width={11} height={11} />
+                        <span className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-slate-950/95 backdrop-blur-md border border-rose-500/60 text-white shadow-[0_4px_16px_rgba(244,63,94,0.4)] flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+                          <Icon icon="solar:fire-bold" width={12} height={12} className="text-rose-400" />
                           <span>Trending</span>
                         </span>
                       ) : null}
-                      <div className="p-1.5 rounded-full bg-slate-900/90 text-sky-400 border border-sky-500/30 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <div className="p-1.5 rounded-full bg-slate-950/95 text-sky-400 border border-sky-500/40 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         <Icon icon="solar:arrow-right-up-linear" width="14" height="14" />
                       </div>
                     </div>
                   </Link>
 
                   {/* Card Content */}
-                  <div className="p-5 flex flex-col flex-grow justify-between bg-slate-900/80">
+                  <div className="p-6 flex flex-col flex-grow justify-between border-t border-white/10 bg-gradient-to-b from-slate-900/75 to-slate-950/95">
                     <div>
                       {/* Title */}
                       <h3 className="text-lg font-bold text-white group-hover:text-sky-300 transition-colors capitalize tracking-tight line-clamp-1 mb-2">
@@ -463,10 +473,10 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
                         const isBusy = likingSlug === project.slug;
 
                         return (
-                          <div className="mb-3.5 flex items-center justify-between gap-2.5 rounded-xl bg-slate-950/65 border border-white/10 px-3.5 py-2">
+                          <div className="mb-4 flex items-center justify-between gap-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] px-3.5 py-2">
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 shrink-0">
-                                <Icon icon="solar:star-bold" width={14} height={14} className="text-amber-400" />
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-400/20 text-xs font-bold text-amber-300 shrink-0">
+                                <Icon icon="solar:star-bold" width={13} height={13} className="text-amber-400" />
                                 <span>{rating.toFixed(1)}</span>
                               </span>
                               <span className="text-[11px] font-medium text-slate-400 truncate">
@@ -474,7 +484,7 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
                                   ? "Top Rated"
                                   : eng?.isTrending
                                   ? "Popular Project"
-                                  : "Project Rating"}
+                                  : "Verified Build"}
                               </span>
                             </div>
 
@@ -487,8 +497,8 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
                               aria-label={likedByMe ? `Unlike ${project.title}` : `Like ${project.title}`}
                               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
                                 likedByMe
-                                  ? "bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-[0_0_12px_rgba(244,63,94,0.25)] hover:bg-rose-500/30"
-                                  : "bg-white/5 text-slate-200 border border-white/10 hover:bg-rose-500/15 hover:text-rose-300 hover:border-rose-500/30"
+                                  ? "bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-[0_0_14px_rgba(244,63,94,0.28)] hover:bg-rose-500/30"
+                                  : "bg-slate-900/80 text-slate-200 border border-white/10 hover:bg-rose-500/15 hover:text-rose-300 hover:border-rose-500/35"
                               } disabled:opacity-60`}
                             >
                               <Icon
@@ -510,7 +520,7 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
                       })()}
 
                       {/* Bottom Action Row */}
-                      <div className="pt-3 border-t border-white/5 flex items-center justify-between text-xs">
+                      <div className="pt-3.5 border-t border-white/5 flex items-center justify-between gap-2.5 text-xs">
                         {hasAppLinks ? (
                           /* JINME APPLICATION KI LINK HAI: Ek side Live Site aur ek side Application */
                           <>
@@ -520,16 +530,16 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
                                 href={project.liveLink}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-[0_0_15px_rgba(0,82,204,0.3)] transition-all hover:scale-105"
+                                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 border border-blue-400/25 text-white font-bold text-xs shadow-[0_4px_18px_rgba(0,82,204,0.35)] transition-all hover:-translate-y-0.5"
                               >
-                                <Icon icon="solar:globe-linear" width={13} height={13} />
+                                <Icon icon="solar:globe-linear" width={14} height={14} />
                                 <span>Live Site</span>
-                                <Icon icon="solar:arrow-right-up-linear" width={11} height={11} />
+                                <Icon icon="solar:arrow-right-up-linear" width={12} height={12} />
                               </Link>
                             ) : (
                               <Link
                                 href={`/portfolio/${project.slug}`}
-                                className="font-bold text-slate-400 hover:text-white transition-colors flex items-center gap-1"
+                                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 hover:text-white font-bold text-xs transition-all"
                               >
                                 <span>Case Study</span>
                                 <Icon icon="solar:arrow-right-linear" width={14} height={14} />
@@ -549,7 +559,7 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
                                         openAppDropdown === project.slug ? null : project.slug
                                       );
                                     }}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-[0_0_15px_rgba(16,185,129,0.35)] transition-all hover:scale-105 cursor-pointer"
+                                    className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 border border-emerald-400/25 text-white font-bold text-xs shadow-[0_4px_18px_rgba(16,185,129,0.35)] transition-all hover:-translate-y-0.5 cursor-pointer"
                                   >
                                     <Icon icon="solar:play-bold" width={11} height={11} />
                                     <span>Application</span>
@@ -613,7 +623,7 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
                                   href={singleAppUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-[0_0_15px_rgba(16,185,129,0.35)] transition-all hover:scale-105"
+                                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 border border-emerald-400/25 text-white font-bold text-xs shadow-[0_4px_18px_rgba(16,185,129,0.35)] transition-all hover:-translate-y-0.5"
                                 >
                                   <Icon icon="solar:play-bold" width={11} height={11} />
                                   <span>{singleAppLabel}</span>
@@ -627,10 +637,10 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
                           <>
                             <Link
                               href={`/portfolio/${project.slug}`}
-                              className="font-bold text-slate-400 hover:text-white transition-colors flex items-center gap-1"
+                              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 hover:text-white font-bold text-xs transition-all group/cs"
                             >
                               <span>Case Study</span>
-                              <Icon icon="solar:arrow-right-linear" width={14} height={14} />
+                              <Icon icon="solar:arrow-right-linear" width={14} height={14} className="group-hover/cs:translate-x-0.5 transition-transform" />
                             </Link>
 
                             {project.liveLink ? (
@@ -638,7 +648,7 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
                                 href={project.liveLink}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-[0_0_15px_rgba(0,82,204,0.3)] transition-all hover:scale-105"
+                                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 border border-blue-400/25 text-white font-bold text-xs shadow-[0_4px_18px_rgba(0,82,204,0.35)] transition-all hover:-translate-y-0.5"
                               >
                                 <span>Live Site</span>
                                 <Icon icon="solar:arrow-right-up-linear" width={13} height={13} />
@@ -653,6 +663,78 @@ export default function PortfolioGridClient({ projects }: PortfolioGridClientPro
               );
             })}
           </AnimatePresence>
+
+          {/* Dynamic Trailing Showcase Card to fill remaining grid columns cleanly */}
+          {(() => {
+            const rem2 = filteredProjects.length % 2;
+            const rem3 = filteredProjects.length % 3;
+            if (rem2 === 0 && rem3 === 0) return null;
+
+            const smClass = rem2 === 1 ? "sm:flex sm:col-span-1" : "sm:hidden";
+            const lgClass =
+              rem3 === 1
+                ? "lg:flex lg:col-span-2"
+                : rem3 === 2
+                ? "lg:flex lg:col-span-1"
+                : "lg:hidden";
+
+            return (
+              <div
+                className={`hidden ${smClass} ${lgClass} group relative rounded-3xl bg-slate-900/80 border border-white/10 ring-1 ring-inset ring-white/[0.04] hover:border-sky-500/45 overflow-hidden backdrop-blur-xl shadow-xl hover:shadow-[0_22px_45px_-12px_rgba(0,82,204,0.35)] transition-all duration-500 flex-col justify-between`}
+              >
+                <div className="absolute inset-0">
+                  <Image
+                    src="/images/services/enterprise-showcase.jpg"
+                    alt="Appsica Custom Product Engineering"
+                    fill
+                    className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105 opacity-75 group-hover:opacity-90"
+                    sizes="(max-width: 1024px) 50vw, 66vw"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/35" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/45 to-transparent" />
+                </div>
+
+                <div className="relative z-10 p-6 sm:p-7 flex items-center justify-between gap-3">
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/80 border border-sky-500/30 text-sky-300 text-[11px] font-bold uppercase tracking-wider backdrop-blur-md">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span>Next Flagship Launch</span>
+                  </div>
+                  <div className="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-400/30 flex items-center justify-center text-sky-400 backdrop-blur-md">
+                    <Icon icon="solar:rocket-2-bold-duotone" width={22} height={22} />
+                  </div>
+                </div>
+
+                <div className="relative z-10 p-6 sm:p-7 pt-10 mt-auto">
+                  <h3 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight mb-2">
+                    Have a Product Idea Like These?
+                  </h3>
+                  <p className="text-sm text-slate-300 leading-relaxed max-w-xl mb-5">
+                    From rapid MVPs to multi-app ecosystems, Appsica engineers high-speed web & mobile products built to scale.
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-2 mb-6">
+                    {["Full-Stack Web", "iOS & Android", "Cloud Ready"].map((pill) => (
+                      <span
+                        key={pill}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-semibold text-slate-200 backdrop-blur-md"
+                      >
+                        <Icon icon="solar:check-circle-bold" width={14} height={14} className="text-sky-400" />
+                        <span>{pill}</span>
+                      </span>
+                    ))}
+                  </div>
+
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center gap-2.5 h-10 px-6 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 border border-blue-400/25 text-white text-sm font-bold shadow-[0_6px_25px_rgba(0,82,204,0.45)] hover:-translate-y-0.5 transition-all duration-300"
+                  >
+                    <span>Build With Appsica</span>
+                    <Icon icon="solar:arrow-right-linear" width={18} height={18} />
+                  </Link>
+                </div>
+              </div>
+            );
+          })()}
         </motion.div>
       ) : (
         /* Empty State */
