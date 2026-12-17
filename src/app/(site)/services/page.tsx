@@ -77,67 +77,24 @@ const ServicesHero = () => {
             </div>
           </div>
 
-          {/* Right Side: High-Tech Enterprise Terminal / Visual */}
+          {/* Right Side: Professional Engineering Animation Video */}
           <div className="lg:col-span-5 relative">
-            <div className="relative rounded-3xl p-1 bg-gradient-to-br from-blue-500/30 via-white/10 to-sky-500/20 shadow-[0_20px_60px_-15px_rgba(0,82,204,0.4)]">
-              <div className="rounded-[22px] bg-slate-900/90 backdrop-blur-2xl border border-white/10 p-6 sm:p-7 overflow-hidden relative">
-                
-                {/* Window header */}
-                <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-rose-500/80 inline-block" />
-                    <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block" />
-                    <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
-                    <span className="ml-2 text-xs font-mono text-slate-400">appsica-mesh // architecture.sh</span>
-                  </div>
-                  <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    LIVE SYSTEM
-                  </span>
+            <div className="relative w-full h-[340px] sm:h-[420px] rounded-3xl p-1.5 bg-gradient-to-br from-blue-500/35 via-sky-400/15 to-indigo-500/35 shadow-[0_25px_75px_-15px_rgba(0,82,204,0.45)] group">
+              <div className="relative w-full h-full rounded-[20px] overflow-hidden bg-slate-950 border border-white/10">
+                <video
+                  src="/videos/services-hero.mp4"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-slate-950/35" />
+                <div className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/85 backdrop-blur-md border border-sky-400/35 text-[10px] font-extrabold uppercase tracking-wider text-sky-300 shadow-lg">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>Live Engineering</span>
                 </div>
-
-                {/* Architecture Metrics Grid */}
-                <div className="space-y-4 font-mono text-xs">
-                  <div className="p-3.5 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse" />
-                      <span className="text-slate-300">Cluster Status</span>
-                    </div>
-                    <span className="text-sky-400 font-bold">Optimal (Multi-Region)</span>
-                  </div>
-
-                  <div className="p-3.5 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <Icon icon="solar:server-square-bold" width="18" height="18" className="text-blue-400" />
-                      <span className="text-slate-300">Microservices Mesh</span>
-                    </div>
-                    <span className="text-slate-200">18 Nodes Active</span>
-                  </div>
-
-                  <div className="p-3.5 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <Icon icon="solar:shield-warning-bold" width="18" height="18" className="text-indigo-400" />
-                      <span className="text-slate-300">Security Ingress</span>
-                    </div>
-                    <span className="text-emerald-400">WAF / TLS 1.3 Strict</span>
-                  </div>
-
-                  <div className="p-3.5 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <Icon icon="solar:bolt-circle-bold" width="18" height="18" className="text-amber-400" />
-                      <span className="text-slate-300">P99 Global Latency</span>
-                    </div>
-                    <span className="text-amber-300 font-bold">&lt; 38ms</span>
-                  </div>
-                </div>
-
-                {/* Code snippet block */}
-                <div className="mt-5 p-4 rounded-xl bg-black/60 border border-white/10 font-mono text-[11px] text-slate-300 leading-relaxed">
-                  <p className="text-slate-500 mb-1">// Deploying enterprise capability</p>
-                  <p className="text-sky-300 font-semibold">$ appsica deploy --cluster=prod-enterprise</p>
-                  <p className="text-emerald-400 mt-1">✓ Build verified: zero vulnerability findings</p>
-                  <p className="text-slate-400">✓ CI/CD continuous deployment pipeline initialized</p>
-                </div>
-
               </div>
             </div>
           </div>

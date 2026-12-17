@@ -95,16 +95,18 @@ const BlogsPage = () => {
 
             {/* Right Column: Visual Console Preview */}
             <div className="lg:col-span-5 relative">
-              <div className="relative rounded-3xl p-1 bg-gradient-to-br from-blue-500/30 via-white/10 to-sky-500/20 shadow-[0_20px_60px_-15px_rgba(0,82,204,0.4)]">
-                <div className="relative h-[340px] sm:h-[420px] w-full rounded-[22px] overflow-hidden bg-slate-900 border border-white/10 group">
-                  <Image
-                    src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80"
-                    alt="Software Engineering Architecture Code"
-                    fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    priority
+              <div className="relative rounded-3xl p-1.5 bg-gradient-to-br from-blue-500/35 via-sky-400/15 to-indigo-500/35 shadow-[0_25px_75px_-15px_rgba(0,82,204,0.45)]">
+                <div className="relative h-[340px] sm:h-[420px] w-full rounded-[20px] overflow-hidden bg-slate-950 border border-white/10 group">
+                  <video
+                    src="/videos/blogs-hero.mp4"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="auto"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/40 to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-slate-950/35 pointer-events-none" />
 
                   {/* Floating Badges */}
                   <div className="absolute top-5 right-5 z-20 bg-slate-900/90 backdrop-blur-md border border-white/15 px-4 py-2 rounded-2xl shadow-xl flex items-center gap-2">
@@ -112,22 +114,6 @@ const BlogsPage = () => {
                     <span className="text-xs font-mono font-bold text-white uppercase tracking-wider">
                       Architectural Digest
                     </span>
-                  </div>
-
-                  <div className="absolute bottom-6 left-6 right-6 z-20 bg-slate-900/80 backdrop-blur-xl border border-white/15 p-5 rounded-2xl shadow-2xl">
-                    <span className="text-[11px] font-mono font-bold text-sky-400 uppercase tracking-widest block mb-1">
-                      Featured Blueprint
-                    </span>
-                    <p className="text-white text-sm sm:text-base font-bold line-clamp-2 leading-snug mb-2">
-                      The Future of Microservices: Building Scalable Systems in 2026
-                    </p>
-                    <Link
-                      href="/blogs/future-of-microservices"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-300 hover:text-white transition-colors"
-                    >
-                      <span>Read Full Blueprint</span>
-                      <Icon icon="solar:arrow-right-linear" width="14" height="14" />
-                    </Link>
                   </div>
                 </div>
               </div>
