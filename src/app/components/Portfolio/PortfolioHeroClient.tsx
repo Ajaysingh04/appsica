@@ -121,44 +121,33 @@ export default function PortfolioHeroClient() {
             </motion.div>
           </div>
 
-          {/* Right Side: Professional Workspace Image with Glass Tech Frame */}
+          {/* Right Side: Professional Motion Animation Video with Glass Tech Frame */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.15 }}
-            className="lg:col-span-5 relative w-full h-[340px] sm:h-[400px] rounded-3xl overflow-hidden shadow-[0_25px_70px_-15px_rgba(0,82,204,0.35)] border border-white/15 group bg-slate-900"
+            className="lg:col-span-5 relative w-full h-[340px] sm:h-[410px] rounded-3xl p-1.5 bg-gradient-to-br from-blue-500/35 via-sky-400/15 to-indigo-500/35 shadow-[0_25px_75px_-15px_rgba(0,82,204,0.45)] group"
           >
-            <div className="absolute inset-0 bg-slate-950/25 group-hover:bg-transparent transition-colors duration-500 z-10" />
+            <div className="relative w-full h-full rounded-[20px] overflow-hidden bg-slate-950 border border-white/10">
+              <video
+                src="/videos/portfolio-hero.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              />
 
-            <img
-              src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&h=750&q=80"
-              alt="Digital Agency Dashboard"
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
+              {/* Subtle Top & Bottom Vignette for Clean Contrast */}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-slate-950/35" />
 
-            {/* Floating Badge */}
-            <motion.div
-              animate={{ y: [0, -5, 0] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute bottom-5 left-5 right-5 z-20 bg-slate-900/90 backdrop-blur-xl border border-white/15 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center justify-between"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-emerald-500/20 border border-emerald-500/30 rounded-xl flex items-center justify-center text-emerald-400 font-bold">
-                  <Icon icon="solar:check-circle-bold" width="20" height="20" />
-                </div>
-                <div>
-                  <p className="text-white font-extrabold text-base">
-                    100+ Enterprise Apps
-                  </p>
-                  <p className="text-slate-400 text-xs">
-                    Delivered On-Time & Scaled
-                  </p>
-                </div>
+              {/* Top-right Live Motion Pill */}
+              <div className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/85 backdrop-blur-md border border-sky-400/35 text-[10px] font-extrabold uppercase tracking-wider text-sky-300 shadow-lg">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span>Interactive Showcase</span>
               </div>
-              <span className="text-[11px] font-bold text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2.5 py-1 rounded-full uppercase tracking-wider">
-                Active
-              </span>
-            </motion.div>
+            </div>
           </motion.div>
         </div>
       </div>
