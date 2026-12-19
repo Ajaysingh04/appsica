@@ -66,8 +66,8 @@ const Header: React.FC = () => {
       <header
         className={`header overflow-visible fixed top-0 z-50 w-full transition-all duration-300 ${
           sticky
-            ? "backdrop-blur-2xl bg-white/90 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.08)] border-b border-slate-200/80 py-2.5"
-            : "backdrop-blur-xl bg-white/85 shadow-[0_4px_25px_rgba(0,0,0,0.03)] border-b border-slate-200/60 py-3.5"
+            ? "bg-white shadow-[0_10px_30px_-10px_rgba(0,0,0,0.08)] border-b border-slate-200/80 py-2.5"
+            : "bg-white shadow-[0_4px_25px_rgba(0,0,0,0.03)] border-b border-slate-200/60 py-3.5"
         }`}
       >
         <div className="container mx-auto lg:max-w-7xl flex items-center justify-between gap-6 px-4 sm:px-6 transition-all duration-300">

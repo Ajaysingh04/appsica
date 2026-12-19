@@ -161,13 +161,28 @@ export default function AboutUsClient() {
   const [activeTab, setActiveTab] = useState<string>("arch");
 
   return (
-    <div className="bg-slate-950 text-slate-100 min-h-screen selection:bg-blue-600 selection:text-white">
+    <div className="relative bg-slate-950 text-slate-100 min-h-screen selection:bg-blue-600 selection:text-white overflow-x-clip">
+      {/* Full-Page Fixed Background Video (prevents stretching/pixelation across scroll) */}
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <video
+          src="/videos/about-bg.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          className="w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-slate-950/55 backdrop-blur-[1px]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/45 to-slate-950/85" />
+      </div>
+
       {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden pt-36 sm:pt-44 pb-24 border-b border-white/10">
+      <section className="relative z-10 overflow-hidden pt-36 sm:pt-44 pb-24 border-b border-white/10">
         {/* Ambient Glows & Tech Grid */}
         <div className="absolute top-1/4 -left-32 w-96 h-96 bg-blue-600/20 rounded-full blur-[140px] pointer-events-none" />
         <div className="absolute bottom-10 -right-32 w-96 h-96 bg-indigo-500/15 rounded-full blur-[140px] pointer-events-none" />
-        <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] opacity-25 pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] opacity-20 pointer-events-none" />
 
         <div className="container mx-auto px-4 lg:max-w-7xl relative z-10">
           <div className="text-center max-w-4xl mx-auto">
@@ -176,7 +191,7 @@ export default function AboutUsClient() {
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900 border border-blue-500/30 text-sky-300 mb-8 shadow-[0_0_20px_rgba(0,82,204,0.3)]"
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-950/85 backdrop-blur-md border border-sky-400/40 text-sky-200 mb-8 shadow-[0_0_25px_rgba(0,82,204,0.35)]"
             >
               <span className="w-2 h-2 rounded-full bg-sky-400 animate-ping" />
               <span className="text-xs font-bold tracking-widest uppercase">
@@ -189,10 +204,10 @@ export default function AboutUsClient() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.1 }}
-              className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white mb-6 tracking-tight leading-[1.12]"
+              className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white mb-6 tracking-tight leading-[1.12] drop-shadow-[0_4px_28px_rgba(2,6,23,0.95)]"
             >
               Engineering Scalable Systems for{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-sky-300 to-indigo-300">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-blue-300 to-indigo-200">
                 High-Growth Companies
               </span>
             </motion.h1>
@@ -202,7 +217,7 @@ export default function AboutUsClient() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.2 }}
-              className="text-base sm:text-xl text-slate-300 leading-relaxed mb-10 max-w-3xl mx-auto"
+              className="text-base sm:text-xl text-slate-100 leading-relaxed mb-10 max-w-3xl mx-auto drop-shadow-[0_2px_14px_rgba(2,6,23,0.95)]"
             >
               Founded in 2026 and headquartered in Indore, Appsica Technologies is an elite software development powerhouse. With over <strong>100+ projects delivered</strong> and a <strong>99% client satisfaction rate</strong>, our team of 10 to 20 dedicated engineers crafts mission-critical digital products that fuel exponential business growth.
             </motion.p>
@@ -216,14 +231,14 @@ export default function AboutUsClient() {
             >
               <Link
                 href="/portfolio"
-                className="px-8 py-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-base shadow-[0_0_25px_rgba(0,82,204,0.4)] hover:-translate-y-0.5 transition-all duration-300 flex items-center gap-2.5 cursor-pointer"
+                className="px-8 py-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 border border-blue-400/30 text-white font-bold text-base shadow-[0_6px_30px_rgba(0,82,204,0.5)] hover:-translate-y-0.5 transition-all duration-300 flex items-center gap-2.5 cursor-pointer"
               >
                 <span>Explore 100+ Projects</span>
                 <Icon icon="solar:arrow-right-linear" width={18} height={18} />
               </Link>
               <Link
                 href="/contact"
-                className="px-8 py-4 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-white font-semibold text-base border border-white/10 hover:border-white/20 transition-all duration-300 flex items-center gap-2 cursor-pointer"
+                className="px-8 py-4 rounded-xl bg-slate-950/80 hover:bg-slate-900 backdrop-blur-md text-white font-semibold text-base border border-white/20 hover:border-white/35 transition-all duration-300 flex items-center gap-2 cursor-pointer shadow-lg"
               >
                 <span>Connect With Us</span>
                 <Icon icon="solar:chat-round-line-linear" width={18} height={18} />
@@ -236,12 +251,12 @@ export default function AboutUsClient() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 pt-10 border-t border-white/10"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 pt-10 border-t border-white/15"
           >
             {metrics.map((m, idx) => (
               <div
                 key={idx}
-                className="group relative rounded-2xl border border-white/10 bg-slate-900/60 p-6 backdrop-blur-md transition-all duration-300 hover:border-blue-500/40 hover:bg-slate-900/90 hover:shadow-[0_0_30px_rgba(37,99,235,0.15)]"
+                className="group relative rounded-2xl border border-white/15 bg-slate-950/75 p-6 backdrop-blur-xl transition-all duration-300 hover:border-blue-400/50 hover:bg-slate-900/90 hover:shadow-[0_0_30px_rgba(37,99,235,0.2)]"
               >
                 <div className="flex items-center justify-between mb-4">
                   <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-400/20 flex items-center justify-center text-sky-400 group-hover:scale-110 transition-transform">
@@ -263,7 +278,7 @@ export default function AboutUsClient() {
       </section>
 
       {/* 2. FOUNDER & HEADQUARTERS SPOTLIGHT */}
-      <section className="py-24 relative overflow-hidden bg-slate-950/90 border-b border-white/10">
+      <section className="py-24 relative z-10 overflow-hidden bg-slate-950/75 backdrop-blur-[2px] border-b border-white/10">
         <div className="container mx-auto px-4 lg:max-w-7xl relative z-10">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="text-xs font-bold text-sky-400 tracking-widest uppercase">
