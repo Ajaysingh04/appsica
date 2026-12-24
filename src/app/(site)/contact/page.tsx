@@ -82,41 +82,26 @@ const ContactHero = () => {
 
           {/* Right Column: High-Tech Visual Container */}
           <div className="lg:col-span-5 relative">
-            <div className="relative rounded-3xl p-1 bg-gradient-to-br from-blue-500/30 via-white/10 to-sky-500/20 shadow-[0_20px_60px_-15px_rgba(0,82,204,0.4)]">
-              <div className="relative h-[360px] sm:h-[450px] w-full rounded-[22px] overflow-hidden bg-slate-900 border border-white/10 group">
-                <Image
-                  src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80"
-                  alt="Appsica Expert Engineering Team"
-                  fill
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  priority
+            <div className="relative rounded-3xl p-1.5 bg-gradient-to-br from-blue-500/35 via-sky-400/15 to-indigo-500/35 shadow-[0_25px_75px_-15px_rgba(0,82,204,0.45)]">
+              <div className="relative h-[360px] sm:h-[450px] w-full rounded-[20px] overflow-hidden bg-slate-950 border border-white/10 group">
+                <video
+                  src="/videos/contact-hero.mp4"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/40 to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-slate-950/35 pointer-events-none" />
 
                 {/* Floating Status Badge */}
-                <div className="absolute top-5 right-5 z-20 bg-slate-900/90 backdrop-blur-md border border-white/15 px-4 py-2 rounded-2xl shadow-xl flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-xs font-mono font-bold text-white uppercase tracking-wider">
+                <div className="absolute top-4 right-4 z-20 bg-slate-950/85 backdrop-blur-md border border-sky-400/35 px-3.5 py-1.5 rounded-full shadow-xl flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-[10px] font-mono font-bold text-sky-300 uppercase tracking-wider">
                     Senior Architects On-Duty
                   </span>
                 </div>
-
-                {/* Quote Glass Card */}
-                <div className="absolute bottom-6 left-6 right-6 z-20 bg-slate-900/80 backdrop-blur-xl border border-white/15 p-5 rounded-2xl shadow-2xl">
-                  <p className="text-slate-200 text-xs sm:text-sm font-medium italic mb-4 leading-relaxed">
-                    "Great software is built by great teams. We don't just write code, we engineer solutions that power long-term business growth."
-                  </p>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-sky-400 flex items-center justify-center text-white font-bold text-sm shadow-md">
-                      50+
-                    </div>
-                    <div>
-                      <p className="text-white font-bold text-sm">Dedicated Engineers</p>
-                      <p className="text-xs text-sky-400">Ready for your roadmap</p>
-                    </div>
-                  </div>
-                </div>
-
               </div>
             </div>
           </div>
