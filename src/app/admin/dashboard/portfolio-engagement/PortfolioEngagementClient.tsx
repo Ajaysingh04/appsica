@@ -1043,92 +1043,84 @@ export default function PortfolioEngagementClient() {
         )}
       </div>
 
-      {/* Thank-You Email Composer & Animated Colorful Live Card Preview Modal */}
-      <AnimatePresence>
-        {thankModalOpen && thankTarget && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
+      {/* Thank-You Email Composer & Animated Logo-Themed Live Card Preview Modal */}
+      {thankModalOpen && thankTarget && (
+        <div
+          onClick={() => setThankModalOpen(false)}
+          className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white shadow-2xl border border-orange-200 animate-in fade-in zoom-in-95 duration-200"
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.94, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: 16 }}
-              transition={{ duration: 0.22 }}
-              className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white shadow-2xl border border-slate-200"
-            >
-              <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-white/95 backdrop-blur-md border-b border-slate-100">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md">
-                    <Icon icon="solar:letter-bold-duotone" width={20} height={20} />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-extrabold text-slate-900">
-                      Send Thank You Email
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      To: <span className="font-bold text-indigo-700">{thankTarget.userName}</span> ({thankTarget.userEmail})
-                    </p>
-                  </div>
+            <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-slate-950 text-white border-b border-orange-500/30">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-600 to-orange-500 text-white flex items-center justify-center shadow-md">
+                  <Icon icon="solar:letter-bold-duotone" width={20} height={20} />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setThankModalOpen(false)}
-                  className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer transition-colors"
-                  aria-label="Close"
-                >
-                  <Icon icon="solar:close-circle-linear" width={20} height={20} />
-                </button>
+                <div>
+                  <h3 className="text-base font-extrabold text-white">
+                    Send Thank You Email
+                  </h3>
+                  <p className="text-xs text-slate-300">
+                    To: <span className="font-bold text-orange-400">{thankTarget.userName}</span> ({thankTarget.userEmail})
+                  </p>
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={() => setThankModalOpen(false)}
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 cursor-pointer transition-colors"
+                aria-label="Close"
+              >
+                <Icon icon="solar:close-circle-linear" width={20} height={20} />
+              </button>
+            </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6">
-                {/* Left: Email Form */}
-                <form onSubmit={handleSendThankYou} className="lg:col-span-5 space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                      Email Subject
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={thankSubject}
-                      onChange={(e) => setThankSubject(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 transition-colors"
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6">
+              {/* Left: Email Form */}
+              <form onSubmit={handleSendThankYou} className="lg:col-span-5 space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Email Subject
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={thankSubject}
+                    onChange={(e) => setThankSubject(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-orange-500 transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Personal Message
+                  </label>
+                  <textarea
+                    rows={10}
+                    required
+                    value={thankMessage}
+                    onChange={(e) => setThankMessage(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-orange-500 transition-colors"
+                  />
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    type="submit"
+                    disabled={sendingThank}
+                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-orange-600 via-orange-500 to-slate-900 hover:from-orange-500 hover:to-slate-800 text-white text-sm font-extrabold shadow-[0_8px_25px_rgba(234,88,12,0.35)] disabled:opacity-60 cursor-pointer transition-all active:scale-[0.99]"
+                  >
+                    <Icon
+                      icon={sendingThank ? "svg-spinners:ring-resize" : "solar:plain-bold"}
+                      width={18}
+                      height={18}
                     />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                      Personal Message
-                    </label>
-                    <textarea
-                      rows={10}
-                      required
-                      value={thankMessage}
-                      onChange={(e) => setThankMessage(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-indigo-500 transition-colors"
-                    />
-                  </div>
-
-                  <div className="pt-2">
-                    <motion.button
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      type="submit"
-                      disabled={sendingThank}
-                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-orange-600 via-orange-500 to-slate-900 hover:from-orange-500 hover:to-slate-800 text-white text-sm font-extrabold shadow-[0_8px_25px_rgba(234,88,12,0.35)] disabled:opacity-60 cursor-pointer"
-                    >
-                      <Icon
-                        icon={sendingThank ? "svg-spinners:ring-resize" : "solar:plain-bold"}
-                        width={18}
-                        height={18}
-                      />
-                      <span>{sendingThank ? "Sending Email..." : "Send Thank You Email"}</span>
-                    </motion.button>
-                  </div>
-                </form>
+                    <span>{sendingThank ? "Sending Email..." : "Send Thank You Email"}</span>
+                  </button>
+                </div>
+              </form>
 
                 {/* Right: Logo-Matched Orange & Black Live Greeting Card Preview */}
                 <div className="lg:col-span-7 rounded-2xl bg-slate-950 p-5 border border-orange-500/25">
@@ -1206,10 +1198,9 @@ export default function PortfolioEngagementClient() {
                   </motion.div>
                 </div>
               </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </div>
+          </div>
+      )}
     </div>
   );
 }
