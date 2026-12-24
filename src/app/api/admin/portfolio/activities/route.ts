@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/authOptions";
 import connectDB from "@/lib/mongodb";
 import PortfolioLike from "@/models/PortfolioLike";
 import PortfolioLikeActivity from "@/models/PortfolioLikeActivity";
+import ThankYouLog from "@/models/ThankYouLog";
 import { apiError, apiSuccess } from "@/lib/apiResponse";
 
 export const dynamic = "force-dynamic";
@@ -144,6 +145,36 @@ export async function GET(request: Request) {
       )
     );
 
+    // Always include latest 10 unfiltered activities for live feed & real-time toast detection
+    const latestDocs = await PortfolioLikeActivity.find({})
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .lean();
+
+    const allEmails = Array.from(
+      new Set(
+        [...items, ...latestDocs]
+          .map((d: any) => d.userEmail)
+          .filter((e: any) => typeof e === "string" && !e.endsWith("@visitor.local"))
+      )
+    );
+
+    const thankLogs =
+      allEmails.length > 0
+        ? await ThankYouLog.find({ recipientEmail: { $in: allEmails } })
+            .sort({ createdAt: -1 })
+            .select("recipientEmail projectTitle createdAt")
+            .lean()
+        : [];
+
+    const thankedMap = new Map<string, string>();
+    for (const log of thankLogs as any[]) {
+      const k = `${log.recipientEmail}:${log.projectTitle}`;
+      if (!thankedMap.has(k)) {
+        thankedMap.set(k, log.createdAt);
+      }
+    }
+
     const activities = items.map((item: any) => {
       const pairKey = item.userId
         ? `u:${String(item.userId)}:${String(item.projectId)}`
@@ -161,15 +192,10 @@ export async function GET(request: Request) {
         projectSlug: item.projectSlug,
         action: item.action,
         currentlyLiked: activePairSet.has(pairKey),
+        thankedAt: thankedMap.get(`${item.userEmail}:${item.projectTitle}`) || null,
         createdAt: item.createdAt,
       };
     });
-
-    // Always include latest 10 unfiltered activities for live feed & real-time toast detection
-    const latestDocs = await PortfolioLikeActivity.find({})
-      .sort({ createdAt: -1 })
-      .limit(10)
-      .lean();
 
     const latestFeed = latestDocs.map((item: any) => ({
       _id: String(item._id),
@@ -182,6 +208,7 @@ export async function GET(request: Request) {
       projectTitle: item.projectTitle,
       projectSlug: item.projectSlug,
       action: item.action,
+      thankedAt: thankedMap.get(`${item.userEmail}:${item.projectTitle}`) || null,
       createdAt: item.createdAt,
     }));
 

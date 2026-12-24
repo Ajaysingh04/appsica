@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Icon } from "@iconify/react";
+import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
+import { getDefaultThankYouMessage } from "@/lib/thankYouEmailTemplate";
 
 interface OverviewData {
   totalPortfolioLikes: number;
@@ -43,6 +45,7 @@ interface ActivityRow {
   projectSlug: string;
   action: "liked" | "unliked";
   currentlyLiked?: boolean;
+  thankedAt?: string | null;
   createdAt: string;
 }
 
@@ -70,9 +73,11 @@ export default function PortfolioEngagementClient() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Live polling state
+  // Live polling & Notification Bell state
   const [livePolling, setLivePolling] = useState(true);
   const [lastSyncedAt, setLastSyncedAt] = useState<string>("");
+  const [notifications, setNotifications] = useState<ActivityRow[]>([]);
+  const [notifOpen, setNotifOpen] = useState(false);
   const seenActivityIdsRef = useRef<Set<string>>(new Set());
   const isInitialLoadRef = useRef(true);
 
@@ -90,6 +95,53 @@ export default function PortfolioEngagementClient() {
 
   // Active chart tab
   const [chartTab, setChartTab] = useState<"daily" | "weekly" | "monthly">("daily");
+
+  // Thank-You Email Modal state
+  const [thankModalOpen, setThankModalOpen] = useState(false);
+  const [thankTarget, setThankTarget] = useState<ActivityRow | null>(null);
+  const [thankSubject, setThankSubject] = useState("");
+  const [thankMessage, setThankMessage] = useState("");
+  const [sendingThank, setSendingThank] = useState(false);
+
+  const openThankModal = (act: ActivityRow) => {
+    setThankTarget(act);
+    setThankSubject(`Thank You from Appsica for liking ${act.projectTitle}!`);
+    setThankMessage(getDefaultThankYouMessage(act.projectTitle));
+    setThankModalOpen(true);
+  };
+
+  const handleSendThankYou = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!thankTarget) return;
+    setSendingThank(true);
+    try {
+      const res = await fetch("/api/admin/portfolio/thank-you", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: thankTarget.userEmail,
+          name: thankTarget.userName,
+          projectId: thankTarget.projectId,
+          projectTitle: thankTarget.projectTitle,
+          subject: thankSubject,
+          customMessage: thankMessage,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        toast.error(data?.error || "Failed to send thank-you email.");
+        return;
+      }
+      toast.success(`Thank-you email sent to ${thankTarget.userEmail}!`);
+      setThankModalOpen(false);
+      setThankTarget(null);
+      fetchActivities();
+    } catch {
+      toast.error("Network error while sending email.");
+    } finally {
+      setSendingThank(false);
+    }
+  };
 
   // Debounce search
   useEffect(() => {
@@ -153,7 +205,7 @@ export default function PortfolioEngagementClient() {
         })
       );
 
-      // Real-time admin toast notifications for newly arrived likes
+      // Real-time admin notifications without toast spam
       if (isInitialLoadRef.current) {
         for (const item of feed) {
           seenActivityIdsRef.current.add(item._id);
@@ -162,17 +214,27 @@ export default function PortfolioEngagementClient() {
       } else {
         const newItems = feed.filter((item) => !seenActivityIdsRef.current.has(item._id));
         if (newItems.length > 0) {
+          const newLikes: ActivityRow[] = [];
           for (const item of newItems.reverse()) {
             seenActivityIdsRef.current.add(item._id);
             if (item.action === "liked") {
-              toast.success(`${item.userName} liked ${item.projectTitle}.`, {
-                icon: "❤️",
-                duration: 4500,
-              });
+              newLikes.push(item);
             }
           }
-          // Refresh analytics totals when new activity arrives
-          fetchAnalytics();
+          if (newLikes.length > 0) {
+            setNotifications((prev) => [...newLikes.reverse(), ...prev].slice(0, 20));
+            const latest = newLikes[newLikes.length - 1];
+            const msg =
+              newLikes.length === 1
+                ? `${latest.userName} liked ${latest.projectTitle}`
+                : `${latest.userName} & ${newLikes.length - 1} more new project likes`;
+            toast.success(msg, {
+              id: "live-like-alert",
+              icon: "❤️",
+              duration: 3500,
+            });
+            fetchAnalytics();
+          }
         }
       }
     } catch (err: any) {
@@ -244,20 +306,91 @@ export default function PortfolioEngagementClient() {
   const maxSeriesLikes = Math.max(1, ...activeTimeSeries.map((d) => d.likes));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 p-1 sm:p-2">
       {/* Top Status & Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white border border-slate-200 px-5 py-4 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white border border-slate-200/90 px-6 py-4 shadow-sm">
         <div>
-          <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-            <Icon icon="solar:heart-pulse-bold-duotone" width={22} height={22} className="text-rose-500" />
+          <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500">
+              <Icon icon="solar:heart-pulse-bold-duotone" width={18} height={18} />
+            </span>
             <span>Portfolio Engagement & Live Like Monitor</span>
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-1">
             Real-time user likes, popularity rankings, and engagement analytics from MongoDB
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {/* Professional Notification Bell */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setNotifOpen((prev) => !prev)}
+              className="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition-all cursor-pointer"
+              aria-label="Live Notifications"
+            >
+              <Icon icon="solar:bell-bing-bold-duotone" width={16} height={16} className="text-blue-600" />
+              <span>Alerts</span>
+              {notifications.length > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">
+                  {notifications.length}
+                </span>
+              )}
+            </button>
+
+            {notifOpen && (
+              <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-white border border-slate-200 shadow-2xl z-40 overflow-hidden">
+                <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                  <span className="text-xs font-extrabold text-slate-900">
+                    New Like Notifications
+                  </span>
+                  {notifications.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setNotifications([])}
+                      className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 cursor-pointer"
+                    >
+                      Clear all
+                    </button>
+                  )}
+                </div>
+                <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
+                  {notifications.length === 0 ? (
+                    <div className="p-6 text-center text-xs text-slate-400">
+                      No unread like alerts right now.
+                    </div>
+                  ) : (
+                    notifications.map((n) => (
+                      <div key={n._id} className="p-3.5 hover:bg-slate-50 flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-slate-900 truncate">
+                            {n.userName} liked {n.projectTitle}
+                          </p>
+                          <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                            {n.isAuthenticated ? n.userEmail : "Guest Visitor"} • {formatTime(n.createdAt)}
+                          </p>
+                        </div>
+                        {n.isAuthenticated && !n.userEmail.endsWith("@visitor.local") && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setNotifOpen(false);
+                              openThankModal(n);
+                            }}
+                            className="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-[10px] font-bold shrink-0 cursor-pointer"
+                          >
+                            Thank
+                          </button>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
           <button
             type="button"
             onClick={() => setLivePolling((prev) => !prev)}
@@ -272,7 +405,7 @@ export default function PortfolioEngagementClient() {
                 livePolling ? "bg-emerald-500 animate-ping" : "bg-slate-400"
               }`}
             />
-            <span>{livePolling ? "Live Polling (5s)" : "Polling Paused"}</span>
+            <span>{livePolling ? "Live (5s)" : "Paused"}</span>
           </button>
 
           <button
@@ -280,7 +413,7 @@ export default function PortfolioEngagementClient() {
             onClick={() => {
               fetchAnalytics();
               fetchActivities();
-              toast.success("Analytics refreshed");
+              toast.success("Analytics refreshed", { id: "refresh-toast", duration: 2000 });
             }}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all cursor-pointer"
           >
@@ -289,7 +422,7 @@ export default function PortfolioEngagementClient() {
           </button>
 
           {lastSyncedAt && (
-            <span className="text-[11px] text-slate-400 font-mono">
+            <span className="text-[11px] text-slate-400 font-mono hidden sm:inline">
               Synced {lastSyncedAt}
             </span>
           )}
@@ -514,20 +647,20 @@ export default function PortfolioEngagementClient() {
               </p>
             </div>
           ) : (
-            <div className="space-y-3 overflow-y-auto max-h-[470px] pr-1">
+            <div className="space-y-3 overflow-y-auto max-h-[500px] pr-1">
               {latestFeed.map((act) => (
                 <div
                   key={act._id}
-                  className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 hover:border-slate-200 transition-colors"
+                  className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-4 hover:border-blue-200 hover:bg-white transition-all shadow-2xs"
                 >
-                  <div className="flex items-start justify-between gap-2 mb-1.5">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
                         <p className="text-xs font-extrabold text-slate-900 truncate">
                           {act.userName}
                         </p>
                         <span
-                          className={`px-1.5 py-0.2 rounded text-[9px] font-bold ${
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
                             act.isAuthenticated
                               ? "bg-blue-100 text-blue-700"
                               : "bg-slate-200 text-slate-600"
@@ -536,9 +669,20 @@ export default function PortfolioEngagementClient() {
                           {act.isAuthenticated ? "Logged In" : "Guest"}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-500 truncate">
-                        {act.isAuthenticated ? act.userEmail : "Not logged in (Browser Guest)"}
-                      </p>
+                      {act.isAuthenticated ? (
+                        <button
+                          type="button"
+                          onClick={() => openThankModal(act)}
+                          className="text-[11px] text-blue-600 hover:text-blue-800 hover:underline truncate block max-w-full text-left cursor-pointer"
+                          title="Click to send Thank You email"
+                        >
+                          {act.userEmail}
+                        </button>
+                      ) : (
+                        <p className="text-[11px] text-slate-500 truncate">
+                          Not logged in (Browser Guest)
+                        </p>
+                      )}
                     </div>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0 ${
@@ -550,12 +694,29 @@ export default function PortfolioEngagementClient() {
                       {act.action === "liked" ? "❤️ Liked" : "Unliked"}
                     </span>
                   </div>
-                  <p className="text-xs font-semibold text-blue-700 truncate">
+
+                  <p className="text-xs font-bold text-indigo-700 truncate mb-2.5">
                     {act.projectTitle}
                   </p>
-                  <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400 font-medium">
-                    <span>{formatDate(act.createdAt)}</span>
-                    <span>{formatTime(act.createdAt)}</span>
+
+                  <div className="pt-2.5 border-t border-slate-200/70 flex items-center justify-between gap-2 text-[10px] text-slate-500 font-medium">
+                    <span>
+                      {formatDate(act.createdAt)} • {formatTime(act.createdAt)}
+                    </span>
+                    {act.isAuthenticated && !act.userEmail.endsWith("@visitor.local") && (
+                      <button
+                        type="button"
+                        onClick={() => openThankModal(act)}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer shrink-0 ${
+                          act.thankedAt
+                            ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
+                            : "bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-500 hover:to-indigo-500 shadow-xs"
+                        }`}
+                      >
+                        <Icon icon={act.thankedAt ? "solar:check-circle-bold" : "solar:letter-bold"} width={11} height={11} />
+                        <span>{act.thankedAt ? "Thanked" : "Say Thank You"}</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -738,17 +899,24 @@ export default function PortfolioEngagementClient() {
                 <th className="px-5 py-3">Like Date</th>
                 <th className="px-5 py-3">Like Time</th>
                 <th className="px-5 py-3">Current Status</th>
+                <th className="px-5 py-3 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
               {activities.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-5 py-10 text-center text-slate-400 text-xs">
+                  <td colSpan={8} className="px-5 py-10 text-center text-slate-400 text-xs">
                     No matching activity records found.
                   </td>
                 </tr>
               ) : (
-                activities.map((act) => (
+                activities.map((act) => {
+                  const canEmail =
+                    Boolean(act.isAuthenticated) &&
+                    Boolean(act.userEmail) &&
+                    !act.userEmail.endsWith("@visitor.local");
+
+                  return (
                   <tr key={act._id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="px-5 py-3.5 font-bold text-slate-900">
                       <div className="flex items-center gap-2">
@@ -765,7 +933,18 @@ export default function PortfolioEngagementClient() {
                       </div>
                     </td>
                     <td className="px-5 py-3.5 text-slate-600">
-                      {act.isAuthenticated ? act.userEmail : "Not logged in"}
+                      {canEmail ? (
+                        <button
+                          type="button"
+                          onClick={() => openThankModal(act)}
+                          className="text-blue-600 hover:text-blue-800 hover:underline font-medium cursor-pointer"
+                          title="Click to send Thank You email"
+                        >
+                          {act.userEmail}
+                        </button>
+                      ) : (
+                        "Not logged in"
+                      )}
                     </td>
                     <td className="px-5 py-3.5 font-semibold text-blue-700">
                       {act.projectTitle}
@@ -803,8 +982,35 @@ export default function PortfolioEngagementClient() {
                         {act.currentlyLiked ? "Active Like" : "Unliked"}
                       </span>
                     </td>
+                    <td className="px-5 py-3.5 text-right">
+                      {canEmail ? (
+                        <button
+                          type="button"
+                          onClick={() => openThankModal(act)}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                            act.thankedAt
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
+                              : "bg-blue-600 hover:bg-blue-500 text-white shadow-xs"
+                          }`}
+                        >
+                          <Icon
+                            icon={
+                              act.thankedAt
+                                ? "solar:check-circle-bold"
+                                : "solar:letter-bold"
+                            }
+                            width={14}
+                            height={14}
+                          />
+                          <span>{act.thankedAt ? "Thanked" : "Say Thank You"}</span>
+                        </button>
+                      ) : (
+                        <span className="text-[11px] text-slate-400 italic">No email</span>
+                      )}
+                    </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -837,6 +1043,174 @@ export default function PortfolioEngagementClient() {
           </div>
         )}
       </div>
+
+      {/* Thank-You Email Composer & Animated Colorful Live Card Preview Modal */}
+      <AnimatePresence>
+        {thankModalOpen && thankTarget && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 16 }}
+              transition={{ duration: 0.22 }}
+              className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white shadow-2xl border border-slate-200"
+            >
+              <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-white/95 backdrop-blur-md border-b border-slate-100">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md">
+                    <Icon icon="solar:letter-bold-duotone" width={20} height={20} />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-extrabold text-slate-900">
+                      Send Thank You Email
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      To: <span className="font-bold text-indigo-700">{thankTarget.userName}</span> ({thankTarget.userEmail})
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setThankModalOpen(false)}
+                  className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer transition-colors"
+                  aria-label="Close"
+                >
+                  <Icon icon="solar:close-circle-linear" width={20} height={20} />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6">
+                {/* Left: Email Form */}
+                <form onSubmit={handleSendThankYou} className="lg:col-span-5 space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Email Subject
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={thankSubject}
+                      onChange={(e) => setThankSubject(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 transition-colors"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Personal Message
+                    </label>
+                    <textarea
+                      rows={10}
+                      required
+                      value={thankMessage}
+                      onChange={(e) => setThankMessage(e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-indigo-500 transition-colors"
+                    />
+                  </div>
+
+                  <div className="pt-2">
+                    <motion.button
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      type="submit"
+                      disabled={sendingThank}
+                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-sm font-extrabold shadow-[0_8px_25px_rgba(79,70,229,0.35)] disabled:opacity-60 cursor-pointer"
+                    >
+                      <Icon
+                        icon={sendingThank ? "svg-spinners:ring-resize" : "solar:plain-bold"}
+                        width={18}
+                        height={18}
+                      />
+                      <span>{sendingThank ? "Sending Email..." : "Send Thank You Email"}</span>
+                    </motion.button>
+                  </div>
+                </form>
+
+                {/* Right: Logo-Matched Orange & Black Live Greeting Card Preview */}
+                <div className="lg:col-span-7 rounded-2xl bg-slate-950 p-5 border border-orange-500/25">
+                  <div className="flex items-center justify-between mb-3.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-orange-300 flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-orange-400 animate-pulse" />
+                      Live Email Card Preview
+                    </span>
+                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-orange-500/15 border border-orange-400/30 text-orange-300">
+                      Appsica Logo Theme
+                    </span>
+                  </div>
+
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35 }}
+                    className="rounded-2xl bg-white overflow-hidden shadow-2xl border border-orange-200 text-slate-900"
+                  >
+                    {/* Top Orange & Black Accent Bar */}
+                    <div className="h-1.5 w-full bg-gradient-to-r from-orange-600 via-orange-500 to-slate-900" />
+
+                    {/* Logo + Thank You Header */}
+                    <div className="px-6 pt-7 pb-5 text-center bg-white border-b border-orange-100">
+                      <img
+                        src="/images/logo/logo.png"
+                        alt="Appsica Technology"
+                        className="h-11 w-auto mx-auto mb-4 object-contain"
+                      />
+                      <motion.h4
+                        animate={{ y: [0, -2, 0] }}
+                        transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                        className="text-4xl font-black text-slate-900 font-serif tracking-tight"
+                      >
+                        Thank You!
+                      </motion.h4>
+                      <div className="w-14 h-1 bg-orange-500 rounded-full mx-auto my-2.5" />
+                      <p className="text-xs font-extrabold tracking-[0.22em] uppercase text-orange-600">
+                        THANK YOU BY APPSICA
+                      </p>
+                    </div>
+
+                    <div className="p-6 space-y-4 text-xs sm:text-sm">
+                      <p className="font-extrabold text-slate-900 text-lg">
+                        Dear <span className="text-orange-600">{thankTarget.userName}</span>,
+                      </p>
+                      <div className="px-4 py-3 rounded-xl bg-orange-50 border border-orange-200 border-l-4 border-l-orange-500">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-orange-600 block mb-0.5">
+                          Project Appreciated
+                        </span>
+                        <span className="font-extrabold text-slate-900">
+                          {thankTarget.projectTitle}
+                        </span>
+                      </div>
+                      <div className="space-y-2.5 text-slate-800 leading-relaxed whitespace-pre-line">
+                        {thankMessage}
+                      </div>
+                      <div className="pt-2 text-center">
+                        <span className="inline-block px-6 py-2.5 rounded-xl bg-gradient-to-r from-orange-600 to-orange-500 text-white text-xs font-extrabold shadow-md">
+                          Explore More Projects →
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="px-6 py-4 bg-orange-50/50 border-t border-orange-100">
+                      <p className="text-xs font-semibold text-slate-600">Best Regards,</p>
+                      <p className="text-lg font-black tracking-wide mt-0.5 text-slate-900">
+                        APPSICA <span className="text-orange-600">TECHNOLOGY</span>
+                      </p>
+                      <p className="text-[11px] font-semibold text-slate-600 mt-1">
+                        <span className="text-orange-600">appsica.com</span> •{" "}
+                        <span className="text-slate-900">contact@appsica.com</span>
+                      </p>
+                    </div>
+                  </motion.div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
