@@ -307,17 +307,19 @@ export default function PortfolioEngagementClient() {
 
   return (
     <div className="space-y-6 p-1 sm:p-2">
-      {/* Top Status & Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white border border-slate-200/90 px-6 py-4 shadow-sm">
+      {/* Top Status & Controls Bar (Appsica Black, Orange & White Theme) */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-slate-950 border border-orange-500/30 px-6 py-5 shadow-lg">
         <div>
-          <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500">
-              <Icon icon="solar:heart-pulse-bold-duotone" width={18} height={18} />
+          <h2 className="text-lg sm:text-xl font-extrabold text-white flex items-center gap-3">
+            <span className="w-9 h-9 rounded-xl bg-orange-500/20 border border-orange-500/40 flex items-center justify-center text-orange-400">
+              <Icon icon="solar:heart-pulse-bold-duotone" width={20} height={20} />
             </span>
-            <span>Portfolio Engagement & Live Like Monitor</span>
+            <span>
+              Portfolio Engagement &amp; <span className="text-orange-400">Live Monitor</span>
+            </span>
           </h2>
-          <p className="text-xs text-slate-500 mt-1">
-            Real-time user likes, popularity rankings, and engagement analytics from MongoDB
+          <p className="text-xs text-slate-400 mt-1">
+            Real-time user likes, popularity rankings, and direct Thank-You outreach
           </p>
         </div>
 
@@ -327,29 +329,29 @@ export default function PortfolioEngagementClient() {
             <button
               type="button"
               onClick={() => setNotifOpen((prev) => !prev)}
-              className="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition-all cursor-pointer"
+              className="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/15 text-xs font-bold transition-all cursor-pointer"
               aria-label="Live Notifications"
             >
-              <Icon icon="solar:bell-bing-bold-duotone" width={16} height={16} className="text-blue-600" />
+              <Icon icon="solar:bell-bing-bold-duotone" width={16} height={16} className="text-orange-400" />
               <span>Alerts</span>
               {notifications.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">
+                <span className="px-1.5 py-0.2 rounded-full bg-orange-500 text-white text-[10px] font-extrabold">
                   {notifications.length}
                 </span>
               )}
             </button>
 
             {notifOpen && (
-              <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-white border border-slate-200 shadow-2xl z-40 overflow-hidden">
-                <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-                  <span className="text-xs font-extrabold text-slate-900">
+              <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-white border border-orange-200 shadow-2xl z-40 overflow-hidden">
+                <div className="px-4 py-3 border-b border-orange-100 flex items-center justify-between bg-slate-950 text-white">
+                  <span className="text-xs font-extrabold">
                     New Like Notifications
                   </span>
                   {notifications.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setNotifications([])}
-                      className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 cursor-pointer"
+                      className="text-[11px] font-semibold text-orange-400 hover:text-orange-300 cursor-pointer"
                     >
                       Clear all
                     </button>
@@ -362,7 +364,7 @@ export default function PortfolioEngagementClient() {
                     </div>
                   ) : (
                     notifications.map((n) => (
-                      <div key={n._id} className="p-3.5 hover:bg-slate-50 flex items-start justify-between gap-2">
+                      <div key={n._id} className="p-3.5 hover:bg-orange-50/50 flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-slate-900 truncate">
                             {n.userName} liked {n.projectTitle}
@@ -378,7 +380,7 @@ export default function PortfolioEngagementClient() {
                               setNotifOpen(false);
                               openThankModal(n);
                             }}
-                            className="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-[10px] font-bold shrink-0 cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-orange-500 text-white hover:bg-orange-600 text-[10px] font-bold shrink-0 cursor-pointer"
                           >
                             Thank
                           </button>
@@ -396,13 +398,13 @@ export default function PortfolioEngagementClient() {
             onClick={() => setLivePolling((prev) => !prev)}
             className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
               livePolling
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                : "bg-slate-100 text-slate-600 border-slate-200"
+                ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                : "bg-white/5 text-slate-300 border-white/15"
             }`}
           >
             <span
               className={`h-2 w-2 rounded-full ${
-                livePolling ? "bg-emerald-500 animate-ping" : "bg-slate-400"
+                livePolling ? "bg-emerald-400 animate-ping" : "bg-slate-400"
               }`}
             />
             <span>{livePolling ? "Live (5s)" : "Paused"}</span>
@@ -415,7 +417,7 @@ export default function PortfolioEngagementClient() {
               fetchActivities();
               toast.success("Analytics refreshed", { id: "refresh-toast", duration: 2000 });
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 text-white text-xs font-bold shadow-md transition-all cursor-pointer"
           >
             <Icon icon="solar:refresh-bold" width={14} height={14} />
             <span>Refresh</span>
@@ -443,19 +445,19 @@ export default function PortfolioEngagementClient() {
             label: "Total Portfolio Likes",
             value: overview?.totalPortfolioLikes ?? 0,
             icon: "solar:heart-bold-duotone",
-            color: "text-rose-600 bg-rose-50 border-rose-100",
+            color: "text-orange-600 bg-orange-50 border-orange-200",
           },
           {
             label: "Total Projects Liked",
             value: overview?.totalProjectsLiked ?? 0,
             icon: "solar:folder-check-bold-duotone",
-            color: "text-blue-600 bg-blue-50 border-blue-100",
+            color: "text-slate-900 bg-slate-100 border-slate-200",
           },
           {
             label: "Total Unique Users",
             value: overview?.totalUniqueUsers ?? 0,
             icon: "solar:users-group-rounded-bold-duotone",
-            color: "text-indigo-600 bg-indigo-50 border-indigo-100",
+            color: "text-orange-600 bg-orange-50 border-orange-200",
           },
           {
             label: "Most Popular Project",
@@ -466,25 +468,25 @@ export default function PortfolioEngagementClient() {
               ? `${overview.mostPopularProject.likesCount} likes`
               : undefined,
             icon: "solar:crown-bold-duotone",
-            color: "text-amber-600 bg-amber-50 border-amber-100",
+            color: "text-amber-600 bg-amber-50 border-amber-200",
             isText: true,
           },
           {
             label: "Likes Today",
             value: overview?.likesToday ?? 0,
             icon: "solar:bolt-circle-bold-duotone",
-            color: "text-emerald-600 bg-emerald-50 border-emerald-100",
+            color: "text-slate-900 bg-slate-100 border-slate-200",
           },
           {
             label: "Likes This Month",
             value: overview?.likesThisMonth ?? 0,
             icon: "solar:calendar-bold-duotone",
-            color: "text-sky-600 bg-sky-50 border-sky-100",
+            color: "text-orange-600 bg-orange-50 border-orange-200",
           },
         ].map((card, i) => (
           <div
             key={i}
-            className="rounded-2xl bg-white border border-slate-200 p-4 shadow-xs flex flex-col justify-between"
+            className="rounded-2xl bg-white border border-slate-200/90 border-t-2 border-t-orange-500 p-5 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between"
           >
             <div className="flex items-center justify-between gap-2 mb-3">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -565,7 +567,7 @@ export default function PortfolioEngagementClient() {
                       <div className="w-full h-36 bg-slate-100 rounded-lg flex items-end overflow-hidden p-0.5">
                         <div
                           style={{ height: `${Math.max(point.likes > 0 ? 10 : 2, pct)}%` }}
-                          className="w-full rounded-md bg-gradient-to-t from-blue-600 to-sky-400 transition-all duration-500 group-hover:from-rose-500 group-hover:to-amber-400"
+                          className="w-full rounded-md bg-gradient-to-t from-slate-900 via-orange-600 to-amber-400 transition-all duration-500 group-hover:from-orange-600 group-hover:to-amber-300"
                           title={`${point.label}: ${point.likes} likes`}
                         />
                       </div>
@@ -613,7 +615,7 @@ export default function PortfolioEngagementClient() {
                       <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
                         <div
                           style={{ width: `${item.likes > 0 ? Math.max(4, widthPct) : 0}%` }}
-                          className="h-full rounded-full bg-gradient-to-r from-blue-600 via-indigo-500 to-rose-500 transition-all duration-500"
+                          className="h-full rounded-full bg-gradient-to-r from-slate-900 via-orange-600 to-amber-500 transition-all duration-500"
                         />
                       </div>
                     </div>
@@ -673,7 +675,7 @@ export default function PortfolioEngagementClient() {
                         <button
                           type="button"
                           onClick={() => openThankModal(act)}
-                          className="text-[11px] text-blue-600 hover:text-blue-800 hover:underline truncate block max-w-full text-left cursor-pointer"
+                          className="text-[11px] text-orange-600 hover:text-orange-800 hover:underline truncate block max-w-full text-left cursor-pointer font-medium"
                           title="Click to send Thank You email"
                         >
                           {act.userEmail}
@@ -695,7 +697,7 @@ export default function PortfolioEngagementClient() {
                     </span>
                   </div>
 
-                  <p className="text-xs font-bold text-indigo-700 truncate mb-2.5">
+                  <p className="text-xs font-bold text-slate-900 truncate mb-2.5">
                     {act.projectTitle}
                   </p>
 
@@ -710,7 +712,7 @@ export default function PortfolioEngagementClient() {
                         className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer shrink-0 ${
                           act.thankedAt
                             ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
-                            : "bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-500 hover:to-indigo-500 shadow-xs"
+                            : "bg-gradient-to-r from-orange-600 to-orange-500 text-white hover:from-orange-500 hover:to-orange-400 shadow-xs"
                         }`}
                       >
                         <Icon icon={act.thankedAt ? "solar:check-circle-bold" : "solar:letter-bold"} width={11} height={11} />
@@ -744,12 +746,12 @@ export default function PortfolioEngagementClient() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <th className="px-5 py-3">Rank</th>
-                <th className="px-5 py-3">Project</th>
-                <th className="px-5 py-3">Total Likes</th>
-                <th className="px-5 py-3">Unique Users</th>
-                <th className="px-5 py-3">Popularity</th>
+              <tr className="bg-slate-950 text-[11px] font-bold uppercase tracking-wider text-orange-300">
+                <th className="px-5 py-3.5">Rank</th>
+                <th className="px-5 py-3.5">Project</th>
+                <th className="px-5 py-3.5">Total Likes</th>
+                <th className="px-5 py-3.5">Unique Users</th>
+                <th className="px-5 py-3.5">Popularity</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
@@ -891,21 +893,20 @@ export default function PortfolioEngagementClient() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <th className="px-5 py-3">User Name</th>
-                <th className="px-5 py-3">User Email</th>
-                <th className="px-5 py-3">Project Liked</th>
-                <th className="px-5 py-3">Action</th>
-                <th className="px-5 py-3">Like Date</th>
-                <th className="px-5 py-3">Like Time</th>
-                <th className="px-5 py-3">Current Status</th>
-                <th className="px-5 py-3 text-right">Action</th>
+              <tr className="bg-slate-950 text-[11px] font-bold uppercase tracking-wider text-orange-300">
+                <th className="px-4 py-3.5">User Name</th>
+                <th className="px-4 py-3.5">User Email</th>
+                <th className="px-4 py-3.5">Project Liked</th>
+                <th className="px-4 py-3.5">Action</th>
+                <th className="px-4 py-3.5">Date &amp; Time</th>
+                <th className="px-4 py-3.5">Status</th>
+                <th className="px-4 py-3.5 text-right">Say Thank You</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
               {activities.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-5 py-10 text-center text-slate-400 text-xs">
+                  <td colSpan={7} className="px-5 py-10 text-center text-slate-400 text-xs">
                     No matching activity records found.
                   </td>
                 </tr>
@@ -917,14 +918,14 @@ export default function PortfolioEngagementClient() {
                     !act.userEmail.endsWith("@visitor.local");
 
                   return (
-                  <tr key={act._id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="px-5 py-3.5 font-bold text-slate-900">
-                      <div className="flex items-center gap-2">
-                        <span>{act.userName}</span>
+                  <tr key={act._id} className="hover:bg-orange-50/40 transition-colors">
+                    <td className="px-4 py-3.5 font-bold text-slate-900">
+                      <div className="flex items-center gap-1.5">
+                        <span className="truncate max-w-[130px]">{act.userName}</span>
                         <span
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${
                             act.isAuthenticated
-                              ? "bg-blue-100 text-blue-700"
+                              ? "bg-orange-100 text-orange-700"
                               : "bg-slate-200 text-slate-600"
                           }`}
                         >
@@ -932,24 +933,24 @@ export default function PortfolioEngagementClient() {
                         </span>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 text-slate-600">
+                    <td className="px-4 py-3.5 text-slate-700 text-xs">
                       {canEmail ? (
                         <button
                           type="button"
                           onClick={() => openThankModal(act)}
-                          className="text-blue-600 hover:text-blue-800 hover:underline font-medium cursor-pointer"
+                          className="text-orange-600 hover:text-orange-800 hover:underline font-semibold cursor-pointer text-left"
                           title="Click to send Thank You email"
                         >
                           {act.userEmail}
                         </button>
                       ) : (
-                        "Not logged in"
+                        <span className="text-slate-400">Not logged in</span>
                       )}
                     </td>
-                    <td className="px-5 py-3.5 font-semibold text-blue-700">
+                    <td className="px-4 py-3.5 font-bold text-slate-900 text-xs sm:text-sm">
                       {act.projectTitle}
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-4 py-3.5">
                       <span
                         className={`px-2 py-0.5 rounded-full text-[11px] font-bold capitalize ${
                           act.action === "liked"
@@ -960,15 +961,13 @@ export default function PortfolioEngagementClient() {
                         {act.action}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-slate-600">
-                      {formatDate(act.createdAt)}
+                    <td className="px-4 py-3.5 text-slate-600 text-xs">
+                      <div className="font-medium text-slate-800">{formatDate(act.createdAt)}</div>
+                      <div className="font-mono text-[11px] text-slate-500">{formatTime(act.createdAt)}</div>
                     </td>
-                    <td className="px-5 py-3.5 text-slate-600 font-mono text-xs">
-                      {formatTime(act.createdAt)}
-                    </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-4 py-3.5">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${
                           act.currentlyLiked
                             ? "bg-emerald-100 text-emerald-800"
                             : "bg-slate-100 text-slate-500"
@@ -982,7 +981,7 @@ export default function PortfolioEngagementClient() {
                         {act.currentlyLiked ? "Active Like" : "Unliked"}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-right">
+                    <td className="px-4 py-3.5 text-right whitespace-nowrap">
                       {canEmail ? (
                         <button
                           type="button"
@@ -990,7 +989,7 @@ export default function PortfolioEngagementClient() {
                           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                             act.thankedAt
                               ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
-                              : "bg-blue-600 hover:bg-blue-500 text-white shadow-xs"
+                              : "bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 text-white shadow-xs"
                           }`}
                         >
                           <Icon
@@ -1119,7 +1118,7 @@ export default function PortfolioEngagementClient() {
                       whileTap={{ scale: 0.98 }}
                       type="submit"
                       disabled={sendingThank}
-                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-sm font-extrabold shadow-[0_8px_25px_rgba(79,70,229,0.35)] disabled:opacity-60 cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-orange-600 via-orange-500 to-slate-900 hover:from-orange-500 hover:to-slate-800 text-white text-sm font-extrabold shadow-[0_8px_25px_rgba(234,88,12,0.35)] disabled:opacity-60 cursor-pointer"
                     >
                       <Icon
                         icon={sendingThank ? "svg-spinners:ring-resize" : "solar:plain-bold"}
