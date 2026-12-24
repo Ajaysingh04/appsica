@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import toast from "react-hot-toast";
 import { getDefaultThankYouMessage } from "@/lib/thankYouEmailTemplate";
 
@@ -102,8 +103,15 @@ export default function PortfolioEngagementClient() {
   const [thankSubject, setThankSubject] = useState("");
   const [thankMessage, setThankMessage] = useState("");
   const [sendingThank, setSendingThank] = useState(false);
+  const [thankError, setThankError] = useState("");
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const openThankModal = (act: ActivityRow) => {
+    setThankError("");
     setThankTarget(act);
     setThankSubject(`Thank You from Appsica for liking ${act.projectTitle}!`);
     setThankMessage(getDefaultThankYouMessage(act.projectTitle));
@@ -114,6 +122,7 @@ export default function PortfolioEngagementClient() {
     e.preventDefault();
     if (!thankTarget) return;
     setSendingThank(true);
+    setThankError("");
     try {
       const res = await fetch("/api/admin/portfolio/thank-you", {
         method: "POST",
@@ -129,15 +138,18 @@ export default function PortfolioEngagementClient() {
       });
       const data = await res.json();
       if (!res.ok || !data?.success) {
-        toast.error(data?.error || "Failed to send thank-you email.");
+        const errMsg = data?.error || "Failed to send thank-you email.";
+        setThankError(errMsg);
+        toast.error(errMsg, { id: "thank-error" });
         return;
       }
-      toast.success(`Thank-you email sent to ${thankTarget.userEmail}!`);
+      toast.success(`Thank-you email sent to ${thankTarget.userEmail}!`, { id: "thank-success" });
       setThankModalOpen(false);
       setThankTarget(null);
       fetchActivities();
     } catch {
-      toast.error("Network error while sending email.");
+      setThankError("Network error while sending email.");
+      toast.error("Network error while sending email.", { id: "thank-error" });
     } finally {
       setSendingThank(false);
     }
@@ -985,7 +997,11 @@ export default function PortfolioEngagementClient() {
                       {canEmail ? (
                         <button
                           type="button"
-                          onClick={() => openThankModal(act)}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            openThankModal(act);
+                          }}
                           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                             act.thankedAt
                               ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
@@ -1043,16 +1059,19 @@ export default function PortfolioEngagementClient() {
         )}
       </div>
 
-      {/* Thank-You Email Composer & Animated Logo-Themed Live Card Preview Modal */}
-      {thankModalOpen && thankTarget && (
-        <div
-          onClick={() => setThankModalOpen(false)}
-          className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
-        >
+      {/* Thank-You Email Composer & Animated Logo-Themed Live Card Preview Modal (Portal) */}
+      {mounted &&
+        thankModalOpen &&
+        thankTarget &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white shadow-2xl border border-orange-200 animate-in fade-in zoom-in-95 duration-200"
+            onClick={() => setThankModalOpen(false)}
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
           >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white shadow-2xl border border-orange-200"
+            >
             <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-slate-950 text-white border-b border-orange-500/30">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-600 to-orange-500 text-white flex items-center justify-center shadow-md">
@@ -1105,6 +1124,13 @@ export default function PortfolioEngagementClient() {
                     className="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-orange-500 transition-colors"
                   />
                 </div>
+
+                {thankError && (
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700 flex items-center gap-2">
+                    <Icon icon="solar:danger-triangle-bold" width={16} height={16} className="shrink-0" />
+                    <span>{thankError}</span>
+                  </div>
+                )}
 
                 <div className="pt-2">
                   <button
@@ -1199,8 +1225,9 @@ export default function PortfolioEngagementClient() {
                 </div>
               </div>
             </div>
-          </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
