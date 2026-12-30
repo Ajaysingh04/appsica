@@ -4,11 +4,20 @@ import nodemailer from "nodemailer";
 import connectDB from "@/lib/mongodb";
 import ContactMessage from "@/models/ContactMessage";
 import JobApplication from "@/models/JobApplication";
+import { getClientIp, isRateLimited, isContactSpam } from "@/lib/spamFilter";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
+    const clientIp = getClientIp(request);
+    if (isRateLimited(clientIp)) {
+      return NextResponse.json(
+        { success: false, error: "Too many requests. Please wait a few minutes and try again." },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json();
     const name = String(body?.name || "").trim();
     const email = String(body?.email || "").trim();
@@ -47,6 +56,22 @@ export async function POST(request: Request) {
         { success: false, error: "Name, email, and message are required." },
         { status: 400 }
       );
+    }
+
+    // Spam & Bot Protection: silently accept without saving to DB or emailing admin
+    const spamCheck = isContactSpam({
+      honeypot: typeof body?.website === "string" ? body.website : "",
+      formLoadedAt: Number(body?._formLoadedAt) || 0,
+      message: effectiveMessage,
+      email,
+      isCareer,
+    });
+    if (spamCheck.isSpam) {
+      console.warn(`Blocked contact spam (${spamCheck.reason}) from ${email}`);
+      return NextResponse.json({
+        success: true,
+        message: "Thank you for contacting us.",
+      });
     }
 
     // 1. Always save to Database first so no lead or applicant is ever lost

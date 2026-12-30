@@ -1,8 +1,10 @@
 "use client"
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 const ContactForm = () => {
+  const formLoadedAt = useRef<number>(Date.now());
+  const [honeypot, setHoneypot] = useState("");
   const [formData, setFormData] = useState({
     name: "",
     projectname: "",
@@ -48,6 +50,8 @@ const ContactForm = () => {
           email: formData.email,
           project: formData.Project,
           message: formData.message,
+          website: honeypot,
+          _formLoadedAt: formLoadedAt.current,
         }),
       });
 
@@ -75,6 +79,22 @@ const ContactForm = () => {
           <div className="md:col-span-7 col-span-1 md:pt-6 pt-0 relative">
             <h2 className="text-3xl sm:text-4xl lg:text-[40px] leading-tight font-bold mb-6 text-slate-900">Get A Quote</h2>
             <form onSubmit={handleSubmit} className="flex flex-wrap w-full m-auto justify-between">
+              {/* Hidden Honeypot Field for Bot Protection */}
+              <div
+                aria-hidden="true"
+                style={{ position: "absolute", left: "-9999px", opacity: 0, height: 0, width: 0, overflow: "hidden" }}
+              >
+                <label htmlFor="contact-website-hp">Website</label>
+                <input
+                  id="contact-website-hp"
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
                 <div className="mx-0 my-2.5 flex-1">
                   <label

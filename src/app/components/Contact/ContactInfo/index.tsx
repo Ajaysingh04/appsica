@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
 import { motion } from "framer-motion";
@@ -8,6 +8,8 @@ import { ISiteSettings } from "@/types";
 import { defaultSiteSettings } from "@/lib/defaultData";
 
 const ContactInfo = () => {
+  const formLoadedAt = useRef<number>(Date.now());
+  const [honeypot, setHoneypot] = useState("");
   const [settings, setSettings] = useState<ISiteSettings>(defaultSiteSettings as ISiteSettings);
   const [formData, setFormData] = useState({
     Fname: "",
@@ -63,6 +65,8 @@ const ContactInfo = () => {
         email: formData.Mail,
         message: formData.Message,
         source: "contact-page",
+        website: honeypot,
+        _formLoadedAt: formLoadedAt.current,
       });
 
       setShowThanks(true);
@@ -252,6 +256,22 @@ const ContactInfo = () => {
             </div>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-6 relative z-10">
+              {/* Hidden Honeypot Field for Bot Protection */}
+              <div
+                aria-hidden="true"
+                style={{ position: "absolute", left: "-9999px", opacity: 0, height: 0, width: 0, overflow: "hidden" }}
+              >
+                <label htmlFor="info-website-hp">Website</label>
+                <input
+                  id="info-website-hp"
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="flex flex-col gap-2">
                   <label htmlFor="Fname" className="text-xs font-bold text-slate-300 uppercase tracking-wider">
