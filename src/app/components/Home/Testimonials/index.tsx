@@ -7,6 +7,7 @@ interface TestimonialItem {
   _id?: string;
   name: string;
   position: string;
+  city?: string;
   review: string;
   rating: number;
   avatarUrl?: string;
@@ -176,6 +177,7 @@ const Testimonials = () => {
                   </h4>
                   <p className="text-xs font-semibold text-sky-400 truncate">
                     {item.position}
+                    {item.city ? ` • ${item.city}` : ""}
                   </p>
                 </div>
                 <Icon
@@ -253,6 +255,12 @@ const Testimonials = () => {
                     <p className="text-sm font-semibold text-sky-400 mt-1">
                       {selectedItem.position}
                     </p>
+                    {selectedItem.city && (
+                      <p className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 mt-1">
+                        <Icon icon="solar:map-point-bold" width={14} height={14} className="text-sky-400" />
+                        <span>{selectedItem.city}</span>
+                      </p>
+                    )}
 
                     <div className="flex items-center gap-2 mt-2">
                       <div className="flex gap-0.5">

@@ -25,6 +25,7 @@ export async function PUT(
     const body = await request.json();
     const name = String(body.name || "").trim();
     const position = String(body.position || "").trim();
+    const city = String(body.city || "").trim();
     const review = String(body.review || "").trim();
     const rating = Math.min(5, Math.max(1, Number(body.rating) || 5));
     const avatarUrl = String(body.avatarUrl || "").trim();
@@ -47,6 +48,7 @@ export async function PUT(
       {
         name,
         position,
+        city,
         review,
         rating,
         avatarUrl,
