@@ -70,6 +70,15 @@ const navSections: NavSection[] = [
         },
       },
       {
+        name: "Client Feedbacks",
+        href: "/admin/dashboard/testimonials",
+        icon: "solar:star-circle-bold-duotone",
+        badge: {
+          text: "Reviews",
+          color: "bg-amber-500/15 text-amber-400 border border-amber-500/30",
+        },
+      },
+      {
         name: "All Blogs",
         href: "/admin/dashboard/blogs",
         icon: "solar:document-text-bold-duotone",
@@ -110,6 +119,7 @@ export default function AdminLayoutShell({
     if (pathname.startsWith("/admin/dashboard/services")) return "Services Management";
     if (pathname.startsWith("/admin/dashboard/technologies")) return "Technologies & Stack";
     if (pathname.startsWith("/admin/dashboard/messages")) return "Client Inquiries & Leads";
+    if (pathname.startsWith("/admin/dashboard/testimonials")) return "Client Feedbacks & Reviews";
     if (pathname.startsWith("/admin/dashboard/blogs")) return "Blog Articles";
     if (pathname.startsWith("/admin/dashboard/careers")) return "Careers & Job Openings";
     return "Admin Dashboard";
