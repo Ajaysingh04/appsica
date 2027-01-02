@@ -14,6 +14,9 @@ interface IMessage {
   projectName?: string;
   project?: string;
   createdAt: string;
+  jobApplicationId?: string;
+  resumeFilename?: string;
+  resumeUrl?: string;
 }
 
 const cardThemes = [
@@ -464,9 +467,20 @@ export default function AdminMessagesPage() {
                           <Icon icon="solar:eye-bold" width={12} height={12} />
                           View
                         </button>
-                        {item.meta.resumeLink && (
+                        {item.jobApplicationId ? (
                           <a
-                            href={item.meta.resumeLink}
+                            href={`/api/admin/messages/resume?applicationId=${item.jobApplicationId}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={item.resumeFilename || "View Attached Resume"}
+                            className="rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-100 transition flex items-center gap-1"
+                          >
+                            <Icon icon="solar:document-text-bold" width={12} height={12} />
+                            Resume
+                          </a>
+                        ) : (item.resumeUrl || item.meta.resumeLink) ? (
+                          <a
+                            href={item.resumeUrl || item.meta.resumeLink}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-100 transition flex items-center gap-1"
@@ -474,7 +488,7 @@ export default function AdminMessagesPage() {
                             <Icon icon="solar:document-text-bold" width={12} height={12} />
                             Resume
                           </a>
-                        )}
+                        ) : null}
                       </div>
 
                       <div className="flex items-center gap-1.5">
@@ -576,6 +590,63 @@ export default function AdminMessagesPage() {
                   {selectedMessage.message}
                 </p>
               </div>
+
+              {(selectedMessage.jobApplicationId ||
+                selectedMessage.resumeUrl ||
+                parseMessageMeta(selectedMessage).resumeLink) && (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white">
+                      <Icon icon="solar:document-text-bold" width={18} height={18} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700">
+                        Attached Resume
+                      </p>
+                      <p className="text-xs font-semibold text-slate-800 truncate">
+                        {selectedMessage.resumeFilename ||
+                          selectedMessage.resumeUrl ||
+                          parseMessageMeta(selectedMessage).resumeLink}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {selectedMessage.jobApplicationId ? (
+                      <>
+                        <a
+                          href={`/api/admin/messages/resume?applicationId=${selectedMessage.jobApplicationId}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 transition flex items-center gap-1.5"
+                        >
+                          <Icon icon="solar:eye-bold" width={14} height={14} />
+                          View PDF
+                        </a>
+                        <a
+                          href={`/api/admin/messages/resume?applicationId=${selectedMessage.jobApplicationId}&download=1`}
+                          className="rounded-lg border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-50 transition flex items-center gap-1.5"
+                        >
+                          <Icon icon="solar:download-bold" width={14} height={14} />
+                          Download
+                        </a>
+                      </>
+                    ) : (
+                      <a
+                        href={
+                          selectedMessage.resumeUrl ||
+                          parseMessageMeta(selectedMessage).resumeLink
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 transition flex items-center gap-1.5"
+                      >
+                        <Icon icon="solar:link-circle-bold" width={14} height={14} />
+                        Open Resume
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
 
               <div className="mt-5 flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
                 {selectedMessage.phone && (
